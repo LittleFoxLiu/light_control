@@ -1,14 +1,19 @@
 """Local-only HTTP API and static interface for the light controller."""
 
+import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Request, BackgroundTasks
+
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+
 from led_control.controller import LightController
-from .schemas import SettingsPatch, PowerRequest
 from led_control.storage import SettingsStore
+
+from .schemas import PowerRequest, SettingsPatch
+from .voice import register_voice
 
 
 def create_app(controller=None):
@@ -25,6 +30,7 @@ def create_app(controller=None):
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.controller = controller
+    register_voice(app, controller)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
     )
@@ -58,7 +64,8 @@ def create_app(controller=None):
     async def audio_outputs():
         try:
             return [
-                {"id": key, "name": name} for key, name in controller.audio_outputs()
+                {"id": key, "name": name}
+                for key, name in await asyncio.to_thread(controller.audio_outputs)
             ]
         except Exception as error:
             raise HTTPException(503, "Audio outputs are unavailable.") from error

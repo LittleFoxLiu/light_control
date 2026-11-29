@@ -1,16 +1,37 @@
 """Windows playback loopback capture in an isolated process; no audio files."""
 
 import asyncio
+import json
 import multiprocessing as mp
+import os
 import queue
+import subprocess
+import sys
 import time
+
 from .levels import audio_level
 
 
 def outputs():
-    import soundcard as sc
-
-    return [(speaker.id, speaker.name) for speaker in sc.all_speakers()]
+    # Keep native SoundCard/COM enumeration out of the controller process too.
+    # On some Windows/Python builds it corrupts the heap during cleanup.
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import json, soundcard as sc; print(json.dumps([(s.id, s.name) for s in sc.all_speakers()]))",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=10,
+        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        check=False,
+    )
+    if result.returncode:
+        raise RuntimeError("Audio output enumeration failed.")
+    return [tuple(item) for item in json.loads(result.stdout)]
 
 
 def _capture_worker(device_id, shared, ready, stop, errors):

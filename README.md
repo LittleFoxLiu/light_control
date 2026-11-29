@@ -108,3 +108,7 @@ The power/persistence update was activated in the background controller, and the
 
 ### RGB music preview
 The webpage's music bar now renders a moving RGB spectrum rather than holding the chosen static color. Its lit length still follows the active transmitted audio level. This is a browser visualization change; physical music colors continue to be selected by the lamp's native rhythm mode because its rhythm packets contain mode and level, not an RGB field. Static colors and motion/chunk previews are unaffected. Browser checks verify multiple simultaneous hues, color movement over time, and audio-length response.
+
+## Voice command demo
+
+The website includes an optional offline English speech-to-text + rules demo using Vosk. See [voice setup, supported commands, latency and training guidance](docs/voice_input.md). Install requirements-voice.txt and run python -m scripts.setup_voice, then restart the controller and select Start microphone.

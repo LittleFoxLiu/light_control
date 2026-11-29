@@ -1,7 +1,7 @@
 {
   "version": 1,
   "settings": {
-    "power": true,
+    "power": false,
     "color": [
       255,
       248,

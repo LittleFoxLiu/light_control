@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Light bar</title><link rel="icon" href="/static/lightbar-hue.ico?v=2" sizes="any"><link rel="apple-touch-icon" href="/static/lightbar-hue.png"><link rel="stylesheet" href="/static/style.css"><script src="/static/preview.js" defer></script><script src="/static/app.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Light bar</title><link rel="icon" href="/static/lightbar-hue.ico?v=2" sizes="any"><link rel="apple-touch-icon" href="/static/lightbar-hue.png"><link rel="stylesheet" href="/static/style.css"><script src="/static/preview.js" defer></script><script src="/static/app.js" defer></script><script src="/static/voice/voice.js" defer></script></head>
 <body>
 <main>
 <header><div class="brand"><img class="brand-icon hue-icon" src="/static/lightbar-hue.png" alt=""><span>light<span class="brand-light">bar</span></span></div><button id="connect" class="connection"><i id="dot"></i><span id="connection-label">Connect light</span><span aria-hidden="true">↗</span></button></header>
@@ -19,5 +19,11 @@
 <div id="motion-controls" hidden><div class="field-row"><label for="effect">Effect</label><select id="effect"><option value="1">Rotate</option><option value="2">Fill</option><option value="3">Trail</option><option value="4">Wave</option><option value="5">Chase</option><option value="6">Dot</option><option value="7">Gradient</option><option value="8">Fade</option><option value="9">Flash</option></select></div><div class="range-group"><label for="speed">Speed <output id="speed-value">50%</output></label><input id="speed" type="range" min="0" max="100" value="50"></div><div class="field-row"><span>Reverse direction</span><button id="reverse" class="toggle" role="switch" aria-checked="false" aria-label="Reverse direction"><span></span></button></div></div>
 <div id="music-pattern" class="field-row" hidden><label for="music-mode">Pattern</label><select id="music-mode"><option value="0">Rhythm 1</option><option value="1">Rhythm 2</option><option value="2">Rhythm 3</option><option value="3">Rhythm 4</option><option value="4">Rhythm 5</option><option value="5">Rhythm 6</option></select></div>
 <div class="apply-row"><button id="revert" disabled>Revert</button><button id="apply" disabled>Change settings</button></div></div></section>
-<footer><span><i id="status-dot"></i><span id="status" role="status" aria-live="polite">Choose a color, then turn on.</span></span></footer>
+<details class="voice-panel" aria-label="Voice command demo"><summary>Voice command demo</summary><section>
+<div class="voice-heading"><h2>Voice commands <small>Offline demo · English</small></h2><button id="voice-toggle" aria-pressed="false">Start microphone</button></div>
+<p>Commands apply immediately. Color and brightness are saved while the light is off. Unapplied preview edits stay separate.</p>
+<p id="voice-status" role="status" aria-live="polite">Microphone off. Audio is processed locally and is not saved.</p>
+<p>Heard: <output id="voice-transcript">—</output></p>
+<details><summary>Supported phrases</summary><p id="voice-phrases">Loading…</p></details>
+</section></details><footer><span><i id="status-dot"></i><span id="status" role="status" aria-live="polite">Choose a color, then turn on.</span></span></footer>
 </main></body></html>
