@@ -1,0 +1,162 @@
+[
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_activity_add_scene.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_light\" android:background=\"@null\" android:padding=\"0dp\" android:paddingLeft=\"0dp\" android:paddingTop=\"0dp\" android:paddingRight=\"0dp\" android:layout_width=\"match_parent\" android:layout_height=\"23dp\" android:maxHeight=\"23dp\" android:progress=\"50\" android:progressDrawable=\"@drawable/sb_progress_light\" android:thumb=\"@mipmap/progress_3\" android:layout_centerVertical=\"true\" android:layout_toStartOf=\"@+id/txv_play_duration\" android:layout_toEndOf=\"@+id/txv_play_time\" android:splitTrack=\"false\" android:thumbTintMode=\"src_atop\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_activity_camera.xml",
+    "xml": "<RadioButton android:textSize=\"14sp\" android:textColor=\"@color/rb_color\" android:gravity=\"center\" android:id=\"@+id/rb_auto\" android:background=\"@drawable/rb_camera_pick_color\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:checked=\"true\" android:button=\"@null\" android:text=\"@string/auto_pick_color\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_activity_camera.xml",
+    "xml": "<RadioButton android:textSize=\"14sp\" android:textColor=\"@color/rb_color\" android:gravity=\"center\" android:id=\"@+id/rb_manual\" android:background=\"@drawable/rb_camera_pick_color2\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@null\" android:text=\"@string/manual_pick_color\" android:layout_toRightOf=\"@+id/iv_cancel\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_activity_color_calibration.xml",
+    "xml": "<RadioButton android:textSize=\"14sp\" android:textColor=\"#ff0000\" android:id=\"@+id/rb_red\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:layout_marginRight=\"10dp\" android:button=\"@null\" android:drawableLeft=\"@drawable/rb_line\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_activity_color_calibration.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:id=\"@+id/rb_green\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:layout_marginRight=\"10dp\" android:button=\"@null\" android:drawableLeft=\"@drawable/rb_line\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_activity_color_calibration.xml",
+    "xml": "<RadioButton android:textSize=\"14sp\" android:textColor=\"#0000ff\" android:id=\"@+id/rb_blue\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:layout_marginRight=\"10dp\" android:button=\"@null\" android:drawableLeft=\"@drawable/rb_line\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_activity_effect_choice.xml",
+    "xml": "<CheckBox android:textColor=\"@color/white\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@drawable/cb_effect_choice\" android:text=\"@string/all_select\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_activity_timer.xml",
+    "xml": "<CheckBox android:textColor=\"@color/white\" android:id=\"@+id/cb_on\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@drawable/cb_classic_timer\" android:layout_centerVertical=\"true\" android:textAlignment=\"center\" android:layout_alignParentEnd=\"true\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_activity_timer.xml",
+    "xml": "<CheckBox android:textColor=\"@color/white\" android:id=\"@+id/cb_off\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@drawable/cb_classic_timer\" android:layout_centerVertical=\"true\" android:textAlignment=\"center\" android:layout_alignParentEnd=\"true\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_dialog_light_speed.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:id=\"@+id/rb_light\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:checked=\"true\" android:button=\"@drawable/rb_light\" android:minWidth=\"80dp\" android:text=\"100%\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_dialog_light_speed.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:id=\"@+id/rb_speed\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:layout_marginLeft=\"100dp\" android:button=\"@drawable/rb_speed\" android:minWidth=\"80dp\" android:text=\"80%\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_dialog_light_speed.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_light\" android:background=\"@null\" android:padding=\"0dp\" android:paddingLeft=\"0dp\" android:paddingTop=\"0dp\" android:paddingRight=\"0dp\" android:layout_width=\"match_parent\" android:layout_height=\"23dp\" android:maxHeight=\"23dp\" android:max=\"100\" android:progress=\"100\" android:progressDrawable=\"@drawable/sb_progress_light\" android:thumb=\"@mipmap/progress_3\" android:layout_centerVertical=\"true\" android:splitTrack=\"false\" android:thumbTintMode=\"src_atop\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_dialog_light_speed.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_speed\" android:background=\"@null\" android:padding=\"0dp\" android:paddingLeft=\"0dp\" android:paddingTop=\"0dp\" android:paddingRight=\"0dp\" android:visibility=\"gone\" android:layout_width=\"match_parent\" android:layout_height=\"23dp\" android:maxHeight=\"23dp\" android:max=\"100\" android:progress=\"80\" android:progressDrawable=\"@drawable/sb_progress_light\" android:thumb=\"@mipmap/progress_3\" android:layout_centerVertical=\"true\" android:splitTrack=\"false\" android:thumbTintMode=\"src_atop\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_dialog_rgb_adjust.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_red\" android:background=\"@null\" android:layout_width=\"match_parent\" android:layout_height=\"30dp\" android:maxHeight=\"7.5dp\" android:max=\"255\" android:progress=\"255\" android:progressDrawable=\"@drawable/sb_progress_classic_r\" android:thumb=\"@mipmap/r_3\" android:layout_toStartOf=\"@+id/tv_red_max\" android:layout_toEndOf=\"@+id/tv_red_min\" android:splitTrack=\"false\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_dialog_rgb_adjust.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_green\" android:background=\"@null\" android:layout_width=\"match_parent\" android:layout_height=\"30dp\" android:maxHeight=\"7.5dp\" android:max=\"255\" android:progress=\"255\" android:progressDrawable=\"@drawable/sb_progress_classic_g\" android:thumb=\"@mipmap/isp_g_2\" android:layout_toStartOf=\"@+id/tv_green_max\" android:layout_toEndOf=\"@+id/tv_g_min\" android:splitTrack=\"false\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_dialog_rgb_adjust.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_blue\" android:background=\"@null\" android:layout_width=\"match_parent\" android:layout_height=\"30dp\" android:maxHeight=\"7.5dp\" android:max=\"255\" android:progress=\"255\" android:progressDrawable=\"@drawable/sb_progress_classic_b\" android:thumb=\"@mipmap/isp_b_2\" android:layout_toStartOf=\"@+id/tv_blue_max\" android:layout_toEndOf=\"@+id/tv_blue_min\" android:splitTrack=\"false\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_cct_color.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_light\" android:background=\"@null\" android:padding=\"0dp\" android:paddingLeft=\"0dp\" android:paddingTop=\"0dp\" android:paddingRight=\"0dp\" android:layout_width=\"match_parent\" android:layout_height=\"23dp\" android:layout_marginTop=\"9dp\" android:maxHeight=\"23dp\" android:max=\"100\" android:progress=\"80\" android:progressDrawable=\"@drawable/sb_progress_light\" android:thumb=\"@mipmap/progress_3\" android:layout_marginStart=\"-10dp\" android:layout_marginEnd=\"-15dp\" android:layout_toStartOf=\"@+id/tv_light\" android:layout_toEndOf=\"@+id/iv_light_icon\" android:splitTrack=\"false\" android:thumbTintMode=\"src_atop\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_classic_microphone.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/rb_mode_classic\" android:background=\"@drawable/classic_microphone_mode\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@null\" android:text=\"@string/mode_classic\" android:layout_marginStart=\"5dp\" android:layout_marginEnd=\"5dp\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_classic_microphone.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/rb_mode_soft\" android:background=\"@drawable/classic_microphone_mode\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@null\" android:text=\"@string/mode_soft\" android:layout_marginStart=\"5dp\" android:layout_marginEnd=\"5dp\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_classic_microphone.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/rb_mode_dynamic\" android:background=\"@drawable/classic_microphone_mode\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@null\" android:text=\"@string/dynamic\" android:layout_marginStart=\"5dp\" android:layout_marginEnd=\"5dp\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_classic_microphone.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/rb_mode_disco\" android:background=\"@drawable/classic_microphone_mode\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@null\" android:text=\"@string/mode_disco\" android:layout_marginStart=\"5dp\" android:layout_marginEnd=\"5dp\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_classic_microphone.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_sensitivity\" android:background=\"@null\" android:layout_width=\"match_parent\" android:layout_height=\"30dp\" android:maxHeight=\"3dp\" android:max=\"95\" android:progress=\"95\" android:progressDrawable=\"@drawable/sb_progress_classic_light\" android:thumb=\"@mipmap/timer_setting_pro_thumb\" android:layout_centerVertical=\"true\" android:layout_toStartOf=\"@+id/tv_progress\" android:layout_toEndOf=\"@+id/iv_light_icon\" android:splitTrack=\"false\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_classic_music.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/rb_music\" android:layout_width=\"0dp\" android:layout_height=\"wrap_content\" android:checked=\"true\" android:button=\"@drawable/rb_rhy_music\" android:layout_weight=\"1\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_classic_music.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/rb_microphone\" android:layout_width=\"0dp\" android:layout_height=\"wrap_content\" android:button=\"@drawable/rb_rhy_microphone\" android:layout_weight=\"1\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_classic_music.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_play_time\" android:background=\"@null\" android:layout_width=\"match_parent\" android:layout_height=\"30dp\" android:maxHeight=\"1.5dp\" android:progress=\"50\" android:progressDrawable=\"@drawable/sb_progress_classic_light\" android:thumb=\"@mipmap/rhythm_progress_3\" android:layout_marginStart=\"0dp\" android:layout_marginEnd=\"0dp\" android:layout_toStartOf=\"@+id/txv_play_duration\" android:layout_toEndOf=\"@+id/txv_play_time\" android:splitTrack=\"false\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_classic_music.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_play_time1\" android:background=\"@null\" android:padding=\"0dp\" android:paddingLeft=\"0dp\" android:paddingTop=\"0dp\" android:paddingRight=\"0dp\" android:layout_width=\"match_parent\" android:layout_height=\"30dp\" android:maxHeight=\"23dp\" android:max=\"95\" android:progress=\"95\" android:progressDrawable=\"@drawable/sb_progress_light\" android:thumb=\"@mipmap/progress_3\" android:layout_toLeftOf=\"@+id/tv_play_duration\" android:layout_toRightOf=\"@+id/iv_icon\" android:layout_centerVertical=\"true\" android:splitTrack=\"false\" android:thumbTintMode=\"src_atop\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_color.xml",
+    "xml": "<CheckBox android:id=\"@+id/cb_foreground\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@drawable/cb_color_bg\" android:layout_weight=\"1\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_color.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:id=\"@+id/rb_light\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:checked=\"true\" android:button=\"@drawable/rb_light\" android:minWidth=\"80dp\" android:text=\"100%\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_color.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:id=\"@+id/rb_speed\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:layout_marginLeft=\"100dp\" android:button=\"@drawable/rb_speed\" android:minWidth=\"80dp\" android:text=\"80%\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_color.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_light\" android:background=\"@null\" android:padding=\"0dp\" android:paddingLeft=\"0dp\" android:paddingTop=\"0dp\" android:paddingRight=\"0dp\" android:layout_width=\"match_parent\" android:layout_height=\"23dp\" android:maxHeight=\"23dp\" android:max=\"100\" android:progress=\"100\" android:progressDrawable=\"@drawable/sb_progress_light\" android:thumb=\"@mipmap/progress_3\" android:layout_centerVertical=\"true\" android:splitTrack=\"false\" android:thumbTintMode=\"src_atop\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_color.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_speed\" android:background=\"@null\" android:padding=\"0dp\" android:paddingLeft=\"0dp\" android:paddingTop=\"0dp\" android:paddingRight=\"0dp\" android:visibility=\"gone\" android:layout_width=\"match_parent\" android:layout_height=\"23dp\" android:maxHeight=\"23dp\" android:max=\"100\" android:progress=\"80\" android:progressDrawable=\"@drawable/sb_progress_light\" android:thumb=\"@mipmap/progress_3\" android:layout_centerVertical=\"true\" android:splitTrack=\"false\" android:thumbTintMode=\"src_atop\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_mutil_color.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:id=\"@+id/rb_light\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:checked=\"true\" android:button=\"@drawable/rb_light\" android:minWidth=\"80dp\" android:text=\"100%\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_mutil_color.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:id=\"@+id/rb_speed\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:layout_marginLeft=\"100dp\" android:button=\"@drawable/rb_speed\" android:minWidth=\"80dp\" android:text=\"100%\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_mutil_color.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_light\" android:background=\"@null\" android:padding=\"0dp\" android:paddingLeft=\"0dp\" android:paddingTop=\"0dp\" android:paddingRight=\"0dp\" android:layout_width=\"match_parent\" android:layout_height=\"23dp\" android:maxHeight=\"23dp\" android:max=\"100\" android:progress=\"100\" android:progressDrawable=\"@drawable/sb_progress_light\" android:thumb=\"@mipmap/progress_3\" android:layout_centerVertical=\"true\" android:splitTrack=\"false\" android:thumbTintMode=\"src_atop\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_mutil_color.xml",
+    "xml": "<SeekBar android:id=\"@+id/sb_speed\" android:background=\"@null\" android:padding=\"0dp\" android:paddingLeft=\"0dp\" android:paddingTop=\"0dp\" android:paddingRight=\"0dp\" android:visibility=\"gone\" android:layout_width=\"match_parent\" android:layout_height=\"23dp\" android:maxHeight=\"23dp\" android:max=\"100\" android:progress=\"100\" android:progressDrawable=\"@drawable/sb_progress_light\" android:thumb=\"@mipmap/progress_3\" android:layout_centerVertical=\"true\" android:splitTrack=\"false\" android:thumbTintMode=\"src_atop\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_rgb.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/rb_single_color\" android:background=\"@drawable/rbtn_lamp_num\" android:layout_width=\"0dp\" android:layout_height=\"wrap_content\" android:checked=\"true\" android:button=\"@null\" android:text=\"@string/classic_main_title\" android:layout_weight=\"1\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_rgb.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/rg_multi_color\" android:background=\"@drawable/rbtn_lamp_num\" android:layout_width=\"0dp\" android:layout_height=\"wrap_content\" android:button=\"@null\" android:text=\"@string/muti_color\" android:layout_weight=\"1\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_scene.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/iv_collect\" android:background=\"@drawable/rbtn_lamp_num\" android:layout_width=\"0dp\" android:layout_height=\"wrap_content\" android:checked=\"true\" android:button=\"@null\" android:text=\"@string/collect\" android:layout_weight=\"1\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_fragment_scene.xml",
+    "xml": "<RadioButton android:textColor=\"@color/white\" android:gravity=\"center\" android:id=\"@+id/iv_loop\" android:background=\"@drawable/rbtn_lamp_num\" android:layout_width=\"0dp\" android:layout_height=\"wrap_content\" android:button=\"@null\" android:text=\"@string/loop\" android:layout_weight=\"1\"/>"
+  },
+  {
+    "source": "references/apk_resources/resources/res/layout/isp_item_effect_choice.xml",
+    "xml": "<CheckBox android:id=\"@+id/cb_select\" android:clickable=\"false\" android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:button=\"@drawable/cb_effect_choice\" android:layout_centerVertical=\"true\"/>"
+  }
+]

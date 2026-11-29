@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "settings": {
+    "power": true,
+    "color": [
+      255,
+      248,
+      67
+    ],
+    "second": [
+      100,
+      95,
+      255
+    ],
+    "zones": [
+      [
+        255,
+        168,
+        87
+      ],
+      [
+        255,
+        93,
+        108
+      ],
+      [
+        183,
+        138,
+        244
+      ],
+      [
+        100,
+        137,
+        255
+      ],
+      [
+        115,
+        212,
+        186
+      ]
+    ],
+    "brightness": 82,
+    "mode": "music",
+    "effect": 1,
+    "speed": 50,
+    "reverse": false,
+    "music_mode": 0,
+    "gain": 6.5,
+    "output": null
+  }
+}

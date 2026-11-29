@@ -1,0 +1,9 @@
+{
+  "packets": {
+    "a": "32aa9d83f7a02391b886775728b7dbfe",
+    "b": "43114e5c47c8225831bb8275728a3595",
+    "init2": "1ccd7a8020350e8618c5284cbe4852d4",
+    "init3": "d60a316c44b3956fcfaf40f0d6265b22"
+  },
+  "power_reply": "f1ca4d7b7beb02ad27af177e7ed7c414"
+}

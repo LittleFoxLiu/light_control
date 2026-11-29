@@ -1,0 +1,513 @@
+[
+  {
+    "id": 0,
+    "family": "SGLS",
+    "wire_effect_id": 0,
+    "preview_methods": [
+      {
+        "method": "loadAni1",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 504,
+        "code": "private void loadAni1() {\n        for (int i = 0; i < this.colorViews.size(); i++) {\n            this.colorViews.get(i).setColor(this.model.getColor1());\n        }\n        setCurDotList(this.colorViews);\n    }"
+      }
+    ]
+  },
+  {
+    "id": 1,
+    "family": "SGLS",
+    "wire_effect_id": 1,
+    "preview_methods": [
+      {
+        "method": "loadAni2",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 511,
+        "code": "private void loadAni2() {\n        this.aniColors.clear();\n        for (int i = 0; i < 14; i++) {\n            if (i < 7) {\n                this.aniColors.add(Integer.valueOf(this.model.getColor1()));\n            } else {\n                this.aniColors.add(Integer.valueOf(this.model.getColor2()));\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani2",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 522,
+        "code": "private void ani2() {\n        if (this.aniColors.size() != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                List<Integer> list = this.aniColors;\n                this.colorViews.get(i).setColor(list.get((this.timeCount + i) % list.size()).intValue());\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "family": "SGLS",
+    "wire_effect_id": 2,
+    "preview_methods": [
+      {
+        "method": "loadAni3",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 532,
+        "code": "private void loadAni3() {\n        this.aniCount = 0;\n        this.aniCount1 = 0;\n    }"
+      },
+      {
+        "method": "ani3",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 537,
+        "code": "private void ani3() {\n        if (!this.model.isReverseState()) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                EffectLayer effectLayer = this.colorViews.get(i);\n                if (i < this.aniCount1) {\n                    effectLayer.color = this.model.getColor1();\n                } else if (i == (this.colorViews.size() - 1) - this.aniCount) {\n                    effectLayer.setColor(this.model.getColor1());\n                } else {\n                    effectLayer.setColor(this.model.getColor2());\n                }\n            }\n        } else {\n            for (int i2 = 0; i2 < this.colorViews.size(); i2++) {\n                EffectLayer effectLayer2 = this.colorViews.get(i2);\n                if (i2 > (this.colorViews.size() - 1) - this.aniCount1) {\n                    effectLayer2.setColor(this.model.getColor1());\n                } else if (i2 == this.aniCount) {\n                    effectLayer2.setColor(this.model.getColor1());\n                } else {\n                    effectLayer2.setColor(this.model.getColor2());\n                }\n            }\n        }\n        setCurDotList(this.colorViews);\n        int i3 = this.aniCount + 1;\n        this.aniCount = i3;\n        int size = this.colorViews.size();\n        int i4 = this.aniCount1;\n        if (i3 >= size - i4) {\n            this.aniCount = 0;\n            int i5 = i4 + 1;\n            this.aniCount1 = i5;\n            if (i5 >= this.colorViews.size()) {\n                this.aniCount1 = 0;\n            }\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "family": "SGLS",
+    "wire_effect_id": 3,
+    "preview_methods": [
+      {
+        "method": "loadAni4",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 576,
+        "code": "private void loadAni4() {\n        this.aniColors.clear();\n        int red = Color.red(this.model.getColor1());\n        int green = Color.green(this.model.getColor1());\n        int blue = Color.blue(this.model.getColor1());\n        if (this.aniCount != 0) {\n            int i = 0;\n            if (!this.model.isReverseState()) {\n                while (true) {\n                    int i2 = this.aniCount;\n                    if (i < i2) {\n                        if (i < i2 / 2) {\n                            this.aniColors.add(Integer.valueOf(Color.rgb(((((i2 / 2) - i) - 1) * red) / ((i2 / 2) - 1), ((((i2 / 2) - i) - 1) * green) / ((i2 / 2) - 1), ((((i2 / 2) - i) - 1) * blue) / ((i2 / 2) - 1))));\n                        } else {\n                            this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor2() >> 16, (this.model.getColor2() >> 8) & 255, this.model.getColor2() & 255)));\n                        }\n                        i++;\n                    } else {\n                        return;\n                    }\n                }\n            } else {\n                while (true) {\n                    int i3 = this.aniCount;\n                    if (i < i3) {\n                        if (i < i3 / 2) {\n                            this.aniColors.add(Integer.valueOf(Color.rgb((red * i) / ((i3 / 2) - 1), (green * i) / ((i3 / 2) - 1), (blue * i) / ((i3 / 2) - 1))));\n                        } else {\n                            this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor2() >> 16, (this.model.getColor2() >> 8) & 255, this.model.getColor2() & 255)));\n                        }\n                        i++;\n                    } else {\n                        return;\n                    }\n                }\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani4",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 615,
+        "code": "private void ani4() {\n        if (this.aniColors.size() != 0) {\n            int i = 0;\n            if (!this.model.isReverseState()) {\n                while (i < this.colorViews.size()) {\n                    this.colorViews.get(i).setColor(this.aniColors.get((this.timeCount + i) % this.aniColors.size()).intValue());\n                    i++;\n                }\n            } else {\n                while (i < this.colorViews.size()) {\n                    List<EffectLayer> list = this.colorViews;\n                    list.get((list.size() - 1) - i).setColor(this.aniColors.get((((this.timeCount + this.colorViews.size()) - 1) - i) % this.aniColors.size()).intValue());\n                    i++;\n                }\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "family": "SGLS",
+    "wire_effect_id": 4,
+    "preview_methods": [
+      {
+        "method": "loadAni5",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 634,
+        "code": "private void loadAni5() {\n        this.aniColors.clear();\n        int red = Color.red(this.model.getColor1());\n        int green = Color.green(this.model.getColor1());\n        int blue = Color.blue(this.model.getColor1());\n        int i = 0;\n        while (true) {\n            int i2 = this.aniCount;\n            if (i >= i2) {\n                break;\n            }\n            if (i < i2 / 2) {\n                this.aniColors.add(Integer.valueOf(Color.rgb((red * i) / ((i2 / 2) - 1), (green * i) / ((i2 / 2) - 1), (blue * i) / ((i2 / 2) - 1))));\n            } else {\n                this.aniColors.add(Integer.valueOf(Color.rgb((((i2 - i) - 1) * red) / ((i2 / 2) - 1), (((i2 - i) - 1) * green) / ((i2 / 2) - 1), (((i2 - i) - 1) * blue) / ((i2 / 2) - 1))));\n            }\n            i++;\n        }\n        for (int i3 = 0; i3 < this.aniCount / 2; i3++) {\n            this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor2() >> 16, (this.model.getColor2() >> 8) & 255, this.model.getColor2() & 255)));\n        }\n    }"
+      },
+      {
+        "method": "ani5",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 657,
+        "code": "private void ani5() {\n        if (this.aniColors.size() != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                List<Integer> list = this.aniColors;\n                this.colorViews.get(i).setColor(list.get((this.timeCount + i) % list.size()).intValue());\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "family": "SGLS",
+    "wire_effect_id": 5,
+    "preview_methods": [
+      {
+        "method": "loadAni6",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 667,
+        "code": "private void loadAni6() {\n        this.aniColors.clear();\n        this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor1() >> 16, (this.model.getColor1() >> 8) & 255, this.model.getColor1() & 255)));\n        this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor2() >> 16, (this.model.getColor2() >> 8) & 255, this.model.getColor2() & 255)));\n        this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor2() >> 16, (this.model.getColor2() >> 8) & 255, this.model.getColor2() & 255)));\n    }"
+      },
+      {
+        "method": "ani6",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 674,
+        "code": "private void ani6() {\n        if (this.aniColors.size() != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                List<Integer> list = this.aniColors;\n                this.colorViews.get(i).setColor(list.get((this.timeCount + i) % list.size()).intValue());\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "family": "SGLS",
+    "wire_effect_id": 6,
+    "preview_methods": [
+      {
+        "method": "loadAni7",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 684,
+        "code": "private void loadAni7() {\n        this.aniColors.clear();\n        for (int i = 0; i < this.aniCount; i++) {\n            if (i == 0) {\n                this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor1() >> 16, (this.model.getColor1() >> 8) & 255, this.model.getColor1() & 255)));\n            } else {\n                this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor2() >> 16, (this.model.getColor2() >> 8) & 255, this.model.getColor2() & 255)));\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani7",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 695,
+        "code": "private void ani7() {\n        if (this.aniColors.size() != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                List<Integer> list = this.aniColors;\n                this.colorViews.get(i).setColor(list.get((this.timeCount + i) % list.size()).intValue());\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "family": "SGLS",
+    "wire_effect_id": 7,
+    "preview_methods": [
+      {
+        "method": "loadAni8",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 705,
+        "code": "private void loadAni8() {\n        this.aniColors.clear();\n        int i = 0;\n        while (true) {\n            int i2 = this.aniCount;\n            if (i < (i2 * 3) / 2) {\n                if (i < i2 / 2) {\n                    this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor1() >> 16, (this.model.getColor1() >> 8) & 255, this.model.getColor1() & 255)));\n                } else {\n                    this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor2() >> 16, (this.model.getColor2() >> 8) & 255, this.model.getColor2() & 255)));\n                }\n                i++;\n            } else {\n                return;\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani8",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 723,
+        "code": "private void ani8() {\n        if (this.aniColors.size() != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                List<Integer> list = this.aniColors;\n                this.colorViews.get(i).setColor(list.get((this.timeCount + i) % list.size()).intValue());\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "family": "SGLS",
+    "wire_effect_id": 8,
+    "preview_methods": [
+      {
+        "method": "loadAni9",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 733,
+        "code": "private void loadAni9() {\n        this.aniCount = 0;\n    }"
+      },
+      {
+        "method": "ani9",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 737,
+        "code": "private void ani9() {\n        int red = Color.red(this.model.getColor1());\n        int green = Color.green(this.model.getColor1());\n        int blue = Color.blue(this.model.getColor1());\n        int rgb = Color.rgb(red + (((Color.red(this.model.getColor2()) - red) * Math.abs(10 - this.aniCount)) / 10), green + (((Color.green(this.model.getColor2()) - green) * Math.abs(10 - this.aniCount)) / 10), blue + (((Color.blue(this.model.getColor2()) - blue) * Math.abs(10 - this.aniCount)) / 10));\n        for (int i = 0; i < this.colorViews.size(); i++) {\n            this.colorViews.get(i).setColor(rgb);\n        }\n        int i2 = this.aniCount + 1;\n        this.aniCount = i2;\n        if (i2 >= 20) {\n            this.aniCount = 0;\n        }\n        setCurDotList(this.colorViews);\n    }"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "family": "SGLS",
+    "wire_effect_id": 9,
+    "preview_methods": [
+      {
+        "method": "loadAni10",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 753,
+        "code": "private void loadAni10() {\n        this.aniColors.clear();\n        this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor1() >> 16, (this.model.getColor1() >> 8) & 255, this.model.getColor1() & 255)));\n        this.aniColors.add(Integer.valueOf(Color.rgb(0, 0, 0)));\n        this.aniColors.add(Integer.valueOf(Color.rgb(this.model.getColor2() >> 16, (this.model.getColor2() >> 8) & 255, this.model.getColor2() & 255)));\n        this.aniColors.add(Integer.valueOf(Color.rgb(0, 0, 0)));\n    }"
+      },
+      {
+        "method": "ani10",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 761,
+        "code": "private void ani10() {\n        LogUtil.d(\"===anim10\");\n        if (this.aniColors.size() != 0) {\n            List<Integer> list = this.aniColors;\n            int intValue = list.get(this.timeCount % list.size()).intValue();\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                this.colorViews.get(i).setColor(intValue);\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "family": "MULT upload",
+    "wire_effect_id": 0,
+    "preview_methods": [
+      {
+        "method": "loadAni11",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 773,
+        "code": "private void loadAni11() {\n        LogUtil.d(\"===model.getColorsCount():\" + this.model.getColorsCount() + \"  index:\" + this.model.getModelIndex());\n        int colorsCount = this.aniCount / this.model.getColorsCount();\n        if (colorsCount != 0) {\n            LogUtil.d(\"====colorViews size:\" + this.colorViews.size() + \" count:\" + colorsCount);\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                EffectLayer effectLayer = this.colorViews.get(i);\n                int i2 = i / colorsCount;\n                if (i >= this.model.getColorsCount() * colorsCount) {\n                    i2 = (i - (this.model.getColorsCount() * colorsCount)) / colorsCount;\n                }\n                int intValue = this.model.getColorsArr().get(i2).intValue();\n                LogUtil.d(\"====index:\" + i2 + \"  color:\" + intValue + \"\");\n                effectLayer.setColor(intValue);\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "family": "MULT upload",
+    "wire_effect_id": 1,
+    "preview_methods": [
+      {
+        "method": "loadAni12",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 792,
+        "code": "private void loadAni12() {\n        this.aniColors.clear();\n        int colorsCount = this.aniCount / this.model.getColorsCount();\n        if (colorsCount != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                int i2 = i / colorsCount;\n                if (i >= this.model.getColorsCount() * colorsCount) {\n                    i2 = (i - (this.model.getColorsCount() * colorsCount)) / colorsCount;\n                }\n                int intValue = this.model.getColorsArr().get(i2).intValue();\n                if (i < this.model.getColorsCount() * colorsCount) {\n                    this.aniColors.add(Integer.valueOf(intValue));\n                }\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani12",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 809,
+        "code": "private void ani12() {\n        if (this.aniColors.size() != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                this.colorViews.get(i).setColor(this.aniColors.get((this.timeCount + i) % this.aniColors.size()).intValue());\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "family": "MULT upload",
+    "wire_effect_id": 2,
+    "preview_methods": [
+      {
+        "method": "loadAni13",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 818,
+        "code": "private void loadAni13() {\n        this.aniColors.clear();\n        for (int i = 0; i < this.model.getColorsCount(); i++) {\n            this.aniColors.add(Integer.valueOf(this.model.getColorsArr().get(i).intValue()));\n            this.aniColors.add(Integer.valueOf(Color.rgb(0, 0, 0)));\n        }\n    }"
+      },
+      {
+        "method": "ani13",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 826,
+        "code": "private void ani13() {\n        if (this.aniColors.size() != 0) {\n            List<Integer> list = this.aniColors;\n            int intValue = list.get(this.timeCount % list.size()).intValue();\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                this.colorViews.get(i).setColor(intValue);\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "family": "MULT upload",
+    "wire_effect_id": 3,
+    "preview_methods": [
+      {
+        "method": "loadAni14",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 837,
+        "code": "private void loadAni14() {\n        this.aniColors.clear();\n        int colorsCount = this.aniCount / this.model.getColorsCount();\n        if (colorsCount != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                int i2 = i / colorsCount;\n                if (i >= this.model.getColorsCount() * colorsCount) {\n                    i2 = (i - (this.model.getColorsCount() * colorsCount)) / colorsCount;\n                }\n                this.aniColors.add(Integer.valueOf(this.model.getColorsArr().get(i2).intValue()));\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani14",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 851,
+        "code": "private void ani14() {\n        if (this.aniColors.size() != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                EffectLayer effectLayer = this.colorViews.get(i);\n                int intValue = this.aniColors.get(i).intValue();\n                if (arc4Random() % 2 > 0) {\n                    effectLayer.setColor(intValue);\n                } else {\n                    effectLayer.setColor(ViewCompat.MEASURED_STATE_MASK);\n                }\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "family": "MULT upload",
+    "wire_effect_id": 4,
+    "preview_methods": [
+      {
+        "method": "loadAni15",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 870,
+        "code": "private void loadAni15() {\n        this.aniColors.clear();\n        int colorsCount = this.aniCount / this.model.getColorsCount();\n        if (colorsCount != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                int i2 = i / colorsCount;\n                if (i >= this.model.getColorsCount() * colorsCount) {\n                    i2 = (i - (this.model.getColorsCount() * colorsCount)) / colorsCount;\n                }\n                if (i2 < 7) {\n                    this.aniColors.add(Integer.valueOf(this.model.getColorsArr().get(i2).intValue()));\n                }\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani15",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 886,
+        "code": "private void ani15() {\n        if (this.aniColors.size() != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                int intValue = this.aniColors.get(i).intValue();\n                float abs = Math.abs(((float) (10 - this.aniCount)) / 10.0f);\n                this.colorViews.get(i).setColor(Color.rgb(((float) Color.red(intValue)) * abs, ((float) Color.green(intValue)) * abs, ((float) Color.blue(intValue)) * abs));\n            }\n            int i2 = this.aniCount + 1;\n            this.aniCount = i2;\n            if (i2 >= 21) {\n                this.aniCount = 0;\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "family": "MULT upload",
+    "wire_effect_id": 5,
+    "preview_methods": [
+      {
+        "method": "loadAni16",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 902,
+        "code": "private void loadAni16() {\n        this.aniCount = 0;\n        this.aniCount1 = 0;\n        this.aniColors.clear();\n        for (int i = 0; i < this.model.getColorsCount(); i++) {\n            this.aniColors.add(Integer.valueOf(this.model.getColorsArr().get(i).intValue()));\n        }\n    }"
+      },
+      {
+        "method": "ani16",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 911,
+        "code": "private void ani16() {\n        if (this.aniColors.size() != 0) {\n            List<Integer> list = this.aniColors;\n            int intValue = list.get(this.aniCount1 % list.size()).intValue();\n            if (!this.model.isReverseState()) {\n                this.colorViews.get(13 - (this.aniCount % 14)).setColor(intValue);\n            } else {\n                this.colorViews.get(this.aniCount % 14).setColor(intValue);\n            }\n            setCurDotList(this.colorViews);\n            int i = this.aniCount + 1;\n            this.aniCount = i;\n            if (i > 14) {\n                this.aniCount = 0;\n                int i2 = this.aniCount1 + 1;\n                this.aniCount1 = i2;\n                if (i2 >= this.aniColors.size()) {\n                    this.aniCount1 = 0;\n                }\n            }\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "family": "MULT upload",
+    "wire_effect_id": 6,
+    "preview_methods": [
+      {
+        "method": "loadAni17",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 934,
+        "code": "private void loadAni17() {\n        this.aniCount = 0;\n        this.aniCount1 = 0;\n        this.aniColors.clear();\n        for (int i = 0; i < this.model.getColorsCount(); i++) {\n            this.aniColors.add(Integer.valueOf(this.model.getColorsArr().get(i).intValue()));\n        }\n    }"
+      },
+      {
+        "method": "ani17",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 943,
+        "code": "private void ani17() {\n        if (this.aniColors.size() != 0) {\n            int i = this.AniCount;\n            int i2 = ((this.timeCount - 1) % ((i * 3) / 2)) / (i / 2);\n            List<Integer> list = this.aniColors;\n            int intValue = list.get(this.aniCount1 % list.size()).intValue();\n            if (i2 == 0) {\n                List<EffectLayer> list2 = this.colorViews;\n                int i3 = this.AniCount;\n                list2.get(((i3 / 2) - 1) - (this.aniCount % (i3 / 2))).setColor(intValue);\n                List<EffectLayer> list3 = this.colorViews;\n                int i4 = this.AniCount;\n                list3.get((i4 / 2) + (this.aniCount % (i4 / 2))).setColor(intValue);\n                int i5 = this.aniCount + 1;\n                this.aniCount = i5;\n                if (i5 >= this.AniCount / 2) {\n                    this.aniCount = 0;\n                    int i6 = this.aniCount1 + 1;\n                    this.aniCount1 = i6;\n                    if (i6 >= this.aniColors.size()) {\n                        this.aniCount1 = 0;\n                    }\n                }\n            } else if (i2 == 1) {\n                List<EffectLayer> list4 = this.colorViews;\n                int i7 = this.AniCount;\n                list4.get((i7 - 1) - (this.aniCount % (i7 / 2))).setColor(intValue);\n                this.colorViews.get(this.aniCount % (this.AniCount / 2)).setColor(intValue);\n                int i8 = this.aniCount + 1;\n                this.aniCount = i8;\n                if (i8 >= this.AniCount / 2) {\n                    this.aniCount = 0;\n                    int i9 = this.aniCount1 + 1;\n                    this.aniCount1 = i9;\n                    if (i9 >= this.aniColors.size()) {\n                        this.aniCount1 = 0;\n                    }\n                }\n            } else {\n                List<EffectLayer> list5 = this.colorViews;\n                int i10 = this.AniCount;\n                list5.get((i10 - 1) - (this.aniCount % (i10 / 2))).setColor(ViewCompat.MEASURED_STATE_MASK);\n                this.colorViews.get(this.aniCount % (this.AniCount / 2)).setColor(ViewCompat.MEASURED_STATE_MASK);\n                int i11 = this.aniCount + 1;\n                this.aniCount = i11;\n                if (i11 >= this.AniCount / 2) {\n                    this.aniCount = 0;\n                }\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "family": "MULT upload",
+    "wire_effect_id": 7,
+    "preview_methods": [
+      {
+        "method": "loadAni18",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 996,
+        "code": "private void loadAni18() {\n        this.aniColors.clear();\n        for (int i = 0; i < this.model.getColorsCount(); i++) {\n            int intValue = this.model.getColorsArr().get(i).intValue();\n            this.aniColors.add(Integer.valueOf(intValue));\n            this.aniColors.add(Integer.valueOf(intValue));\n            this.aniColors.add(Integer.valueOf(Color.rgb(0, 0, 0)));\n        }\n        for (int i2 = 0; i2 < this.colorViews.size(); i2++) {\n            this.aniColors.add(Integer.valueOf(Color.rgb(0, 0, 0)));\n        }\n    }"
+      },
+      {
+        "method": "ani18",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1009,
+        "code": "private void ani18() {\n        if (this.aniColors.size() != 0) {\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                List<Integer> list = this.aniColors;\n                this.colorViews.get(i).setColor(list.get((this.timeCount + i) % list.size()).intValue());\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "family": "MULT upload",
+    "wire_effect_id": 8,
+    "preview_methods": [
+      {
+        "method": "loadAni19",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1019,
+        "code": "private void loadAni19() {\n        this.aniColors.clear();\n        this.aniCount = 0;\n        this.aniCount1 = 0;\n        for (int i = 0; i < this.model.getColorsCount(); i++) {\n            this.aniColors.add(Integer.valueOf(this.model.getColorsArr().get(i).intValue()));\n        }\n    }"
+      },
+      {
+        "method": "ani19",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1028,
+        "code": "private void ani19() {\n        if (this.aniColors.size() != 0) {\n            int intValue = this.aniColors.get(this.aniCount).intValue();\n            if (!this.model.isReverseState()) {\n                for (int i = 0; i < this.colorViews.size(); i++) {\n                    EffectLayer effectLayer = this.colorViews.get((this.colorViews.size() - 1) - i);\n                    int i2 = this.aniCount1;\n                    if (i2 - i >= 7 || i2 - i < 0) {\n                        effectLayer.setColor(ViewCompat.MEASURED_STATE_MASK);\n                    } else {\n                        effectLayer.setColor(intValue);\n                    }\n                }\n            } else {\n                for (int i3 = 0; i3 < this.colorViews.size(); i3++) {\n                    EffectLayer effectLayer2 = this.colorViews.get(i3);\n                    int i4 = this.aniCount1;\n                    if (i4 - i3 >= 7 || i4 - i3 < 0) {\n                        effectLayer2.setColor(ViewCompat.MEASURED_STATE_MASK);\n                    } else {\n                        effectLayer2.setColor(intValue);\n                    }\n                }\n            }\n            int i5 = this.aniCount1 + 1;\n            this.aniCount1 = i5;\n            if (i5 >= (this.AniCount * 3) / 2) {\n                this.aniCount1 = 0;\n                int i6 = this.aniCount + 1;\n                this.aniCount = i6;\n                if (i6 >= this.aniColors.size()) {\n                    this.aniCount = 0;\n                }\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "family": "MULT upload",
+    "wire_effect_id": 9,
+    "preview_methods": [
+      {
+        "method": "loadAni20",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1066,
+        "code": "private void loadAni20() {\n        this.aniColors.clear();\n        this.aniCount = 0;\n        this.aniCount1 = 0;\n        for (int i = 0; i < this.model.getColorsCount(); i++) {\n            this.aniColors.add(Integer.valueOf(this.model.getColorsArr().get(i).intValue()));\n        }\n    }"
+      },
+      {
+        "method": "ani20",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1075,
+        "code": "private void ani20() {\n        if (this.aniColors.size() != 0) {\n            List<Integer> list = this.aniColors;\n            int intValue = list.get(this.aniCount % list.size()).intValue();\n            if (!this.model.isReverseState()) {\n                for (int i = 0; i < this.colorViews.size(); i++) {\n                    int size = (this.colorViews.size() - 1) - i;\n                    EffectLayer effectLayer = this.colorViews.get(size);\n                    int i2 = this.AniCount;\n                    if (size == (i2 - 1) - Math.abs((i2 - 1) - this.aniCount1)) {\n                        effectLayer.setColor(intValue);\n                    } else {\n                        effectLayer.setColor(ViewCompat.MEASURED_STATE_MASK);\n                    }\n                }\n            } else {\n                for (int i3 = 0; i3 < this.colorViews.size(); i3++) {\n                    EffectLayer effectLayer2 = this.colorViews.get((this.colorViews.size() - 1) - i3);\n                    int i4 = this.AniCount;\n                    if (i3 == (i4 - 1) - Math.abs((i4 - 1) - this.aniCount1)) {\n                        effectLayer2.setColor(intValue);\n                    } else {\n                        effectLayer2.setColor(ViewCompat.MEASURED_STATE_MASK);\n                    }\n                }\n            }\n            int i5 = this.aniCount1 + 1;\n            this.aniCount1 = i5;\n            if (i5 >= (this.AniCount * 2) - 1) {\n                this.aniCount1 = 0;\n                int i6 = this.aniCount + 1;\n                this.aniCount = i6;\n                if (i6 >= this.aniColors.size()) {\n                    this.aniCount = 0;\n                }\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "family": "MULT upload",
+    "wire_effect_id": 10,
+    "preview_methods": [
+      {
+        "method": "loadAni21",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1115,
+        "code": "private void loadAni21() {\n        this.aniColors.clear();\n        this.aniCount = 0;\n        this.aniCount1 = 0;\n        this.aniCount2 = 0;\n        for (int i = 0; i < this.model.getColorsCount(); i++) {\n            this.aniColors.add(Integer.valueOf(this.model.getColorsArr().get(i).intValue()));\n        }\n    }"
+      },
+      {
+        "method": "ani21",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1125,
+        "code": "private void ani21() {\n        if (this.aniColors.size() != 0) {\n            List<Integer> list = this.aniColors;\n            int intValue = list.get(this.aniCount2 % list.size()).intValue();\n            if (!this.model.isReverseState()) {\n                for (int i = 0; i < this.colorViews.size(); i++) {\n                    EffectLayer effectLayer = this.colorViews.get(i);\n                    if (i < this.aniCount1) {\n                        effectLayer.setColor(intValue);\n                    } else if (i == (this.colorViews.size() - 1) - this.aniCount) {\n                        effectLayer.setColor(intValue);\n                    } else {\n                        effectLayer.setColor(ViewCompat.MEASURED_STATE_MASK);\n                    }\n                }\n            } else {\n                for (int i2 = 0; i2 < this.colorViews.size(); i2++) {\n                    EffectLayer effectLayer2 = this.colorViews.get(i2);\n                    if (i2 > (this.colorViews.size() - 1) - this.aniCount1) {\n                        effectLayer2.setColor(intValue);\n                    } else if (i2 == this.aniCount) {\n                        effectLayer2.setColor(intValue);\n                    } else {\n                        effectLayer2.setColor(ViewCompat.MEASURED_STATE_MASK);\n                    }\n                }\n            }\n            int i3 = this.aniCount + 1;\n            this.aniCount = i3;\n            int size = this.colorViews.size();\n            int i4 = this.aniCount1;\n            if (i3 >= size - i4) {\n                this.aniCount = 0;\n                int i5 = i4 + 1;\n                this.aniCount1 = i5;\n                if (i5 >= this.colorViews.size()) {\n                    this.aniCount1 = 0;\n                    int i6 = this.aniCount2 + 1;\n                    this.aniCount2 = i6;\n                    if (i6 >= this.aniColors.size()) {\n                        this.aniCount2 = 0;\n                    }\n                }\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "family": "MULT upload",
+    "wire_effect_id": 11,
+    "preview_methods": [
+      {
+        "method": "loadAni22",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1173,
+        "code": "private void loadAni22() {\n        this.aniColors.clear();\n        if (!this.model.isReverseState()) {\n            for (int i = 0; i < this.model.getColorsCount(); i++) {\n                int intValue = this.model.getColorsArr().get(i).intValue();\n                int i2 = intValue >> 16;\n                int i3 = (intValue >> 8) & 255;\n                int i4 = intValue & 255;\n                int i5 = 0;\n                while (true) {\n                    int i6 = this.AniCount;\n                    if (i5 >= i6 / 2) {\n                        break;\n                    }\n                    this.aniColors.add(Integer.valueOf(Color.rgb(((((i6 / 2) - i5) - 1) * i2) / ((i6 / 2) - 1), ((((i6 / 2) - i5) - 1) * i3) / ((i6 / 2) - 1), ((((i6 / 2) - i5) - 1) * i4) / ((i6 / 2) - 1))));\n                    i5++;\n                }\n            }\n            return;\n        }\n        for (int i7 = 0; i7 < this.model.getColorsCount(); i7++) {\n            int intValue2 = this.model.getColorsArr().get((this.model.getColorsCount() - 1) - i7).intValue();\n            int i8 = intValue2 >> 16;\n            int i9 = (intValue2 >> 8) & 255;\n            int i10 = intValue2 & 255;\n            int i11 = 0;\n            while (true) {\n                int i12 = this.AniCount;\n                if (i11 >= i12 / 2) {\n                    break;\n                }\n                this.aniColors.add(Integer.valueOf(Color.rgb((i8 * i11) / ((i12 / 2) - 1), (i9 * i11) / ((i12 / 2) - 1), (i10 * i11) / ((i12 / 2) - 1))));\n                i11++;\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani22",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1210,
+        "code": "private void ani22() {\n        if (this.aniColors.size() != 0) {\n            int i = 0;\n            if (!this.model.isReverseState()) {\n                while (i < this.colorViews.size()) {\n                    List<Integer> list = this.aniColors;\n                    this.colorViews.get(i).setColor(list.get((this.timeCount + i) % list.size()).intValue());\n                    i++;\n                }\n            } else {\n                while (i < this.colorViews.size()) {\n                    List<EffectLayer> list2 = this.colorViews;\n                    list2.get((list2.size() - 1) - i).setColor(this.aniColors.get((((this.timeCount + this.colorViews.size()) - 1) - i) % this.aniColors.size()).intValue());\n                    i++;\n                }\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "family": "MULT upload",
+    "wire_effect_id": 12,
+    "preview_methods": [
+      {
+        "method": "loadAni23",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1230,
+        "code": "private void loadAni23() {\n        int i;\n        this.aniColors.clear();\n        for (int i2 = 0; i2 < this.model.getColorsCount(); i2++) {\n            if (!this.model.isReverseState()) {\n                i = this.model.getColorsArr().get(i2).intValue();\n            } else {\n                i = this.model.getColorsArr().get((this.model.getColorsCount() - 1) - i2).intValue();\n            }\n            int i3 = i >> 16;\n            int i4 = (i >> 8) & 255;\n            int i5 = i & 255;\n            int i6 = 0;\n            while (true) {\n                int i7 = this.AniCount;\n                if (i6 >= i7) {\n                    break;\n                }\n                if (i2 < i7 / 2) {\n                    this.aniColors.add(Integer.valueOf(Color.rgb((i3 * i6) / ((i7 / 2) - 1), (i4 * i6) / ((i7 / 2) - 1), (i5 * i6) / ((i7 / 2) - 1))));\n                } else {\n                    this.aniColors.add(Integer.valueOf(Color.rgb((((i7 - i6) - 1) * i3) / ((i7 / 2) - 1), (((i7 - i6) - 1) * i4) / ((i7 / 2) - 1), (((i7 - i6) - 1) * i5) / ((i7 / 2) - 1))));\n                }\n                i6++;\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani23",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1258,
+        "code": "private void ani23() {\n        if (this.aniColors.size() != 0) {\n            int i = 0;\n            if (!this.model.isReverseState()) {\n                while (i < this.colorViews.size()) {\n                    List<Integer> list = this.aniColors;\n                    this.colorViews.get(i).setColor(list.get((this.timeCount + i) % list.size()).intValue());\n                    i++;\n                }\n            } else {\n                while (i < this.colorViews.size()) {\n                    List<EffectLayer> list2 = this.colorViews;\n                    list2.get((list2.size() - 1) - i).setColor(this.aniColors.get((((this.timeCount + this.colorViews.size()) - 1) - i) % this.aniColors.size()).intValue());\n                    i++;\n                }\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "family": "MULT upload",
+    "wire_effect_id": 13,
+    "preview_methods": [
+      {
+        "method": "loadAni24",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1278,
+        "code": "private void loadAni24() {\n        int i;\n        int i2;\n        this.aniColors.clear();\n        for (int i3 = 0; i3 < this.model.getColorsCount(); i3++) {\n            if (!this.model.isReverseState()) {\n                this.model.getColorsArr().get(i3).intValue();\n                int i4 = i3 + 1;\n                i = i4 >= this.model.getColorsArr().size() ? 0 : i4;\n                i2 = i3;\n            } else {\n                this.model.getColorsArr().get((this.model.getColorsCount() - 1) - i3).intValue();\n                i2 = (this.model.getColorsCount() - 1) - i3;\n                i = ((this.model.getColorsCount() - 1) - i3) - 1;\n                if (i < 0) {\n                    i = this.model.getColorsCount() - 1;\n                }\n            }\n            int intValue = this.model.getColorsArr().get(i2).intValue();\n            int intValue2 = this.model.getColorsArr().get(i).intValue();\n            int i5 = intValue >> 16;\n            int i6 = (intValue >> 8) & 255;\n            int i7 = intValue & 255;\n            int i8 = (intValue2 >> 16) - i5;\n            int i9 = ((intValue2 >> 8) & 255) - i6;\n            int i10 = (intValue2 & 255) - i7;\n            int i11 = 0;\n            while (true) {\n                int i12 = this.AniCount;\n                if (i11 >= i12 / 2) {\n                    break;\n                }\n                this.aniColors.add(Integer.valueOf(Color.rgb(((i8 * i11) / ((i12 / 2) - 1)) + i5, ((i9 * i11) / ((i12 / 2) - 1)) + i6, ((i10 * i11) / ((i12 / 2) - 1)) + i7)));\n                i11++;\n            }\n        }\n    }"
+      },
+      {
+        "method": "ani24",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1316,
+        "code": "private void ani24() {\n        if (this.aniColors.size() != 0) {\n            int i = 0;\n            if (!this.model.isReverseState()) {\n                while (i < this.colorViews.size()) {\n                    List<Integer> list = this.aniColors;\n                    this.colorViews.get(i).setColor(list.get((this.timeCount + i) % list.size()).intValue());\n                    i++;\n                }\n            } else {\n                while (i < this.colorViews.size()) {\n                    List<EffectLayer> list2 = this.colorViews;\n                    list2.get((list2.size() - 1) - i).setColor(this.aniColors.get((((this.timeCount + this.colorViews.size()) - 1) - i) % this.aniColors.size()).intValue());\n                    i++;\n                }\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "family": "MULT upload",
+    "wire_effect_id": 14,
+    "preview_methods": [
+      {
+        "method": "loadAni25",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1336,
+        "code": "private void loadAni25() {\n        this.aniColors.clear();\n        this.aniCount = 0;\n        int i = 0;\n        while (i < this.model.getColorsCount()) {\n            this.model.getColorsArr().get(i).intValue();\n            int i2 = i + 1;\n            int i3 = i2 >= this.model.getColorsArr().size() ? 0 : i2;\n            int intValue = this.model.getColorsArr().get(i).intValue();\n            int intValue2 = this.model.getColorsArr().get(i3).intValue();\n            int i4 = intValue >> 16;\n            int i5 = (intValue >> 8) & 255;\n            int i6 = intValue & 255;\n            int i7 = (intValue2 >> 16) - i4;\n            int i8 = ((intValue2 >> 8) & 255) - i5;\n            int i9 = (intValue2 & 255) - i6;\n            int i10 = 0;\n            while (true) {\n                int i11 = this.AniCount;\n                if (i10 >= i11 / 2) {\n                    break;\n                }\n                this.aniColors.add(Integer.valueOf(Color.rgb(((i7 * i10) / ((i11 / 2) - 1)) + i4, ((i8 * i10) / ((i11 / 2) - 1)) + i5, ((i9 * i10) / ((i11 / 2) - 1)) + i6)));\n                i10++;\n            }\n            i = i2;\n        }\n    }"
+      },
+      {
+        "method": "ani25",
+        "parameters": "",
+        "source": "references/apk_analysis/sources/cn/com/heaton/istrippro/ui/view/LightsView.java",
+        "line": 1365,
+        "code": "private void ani25() {\n        if (this.aniColors.size() != 0) {\n            int intValue = this.aniColors.get(this.aniCount).intValue();\n            for (int i = 0; i < this.colorViews.size(); i++) {\n                this.colorViews.get(i).setColor(intValue);\n            }\n            int i2 = this.aniCount + 1;\n            this.aniCount = i2;\n            if (i2 >= this.aniColors.size()) {\n                this.aniCount = 0;\n            }\n            setCurDotList(this.colorViews);\n        }\n    }"
+      }
+    ]
+  }
+]

@@ -1,0 +1,105 @@
+"""Local-only HTTP API and static interface for the light controller."""
+
+from contextlib import asynccontextmanager
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Request, BackgroundTasks
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from led_control.controller import LightController
+from .schemas import SettingsPatch, PowerRequest
+from led_control.storage import SettingsStore
+
+
+def create_app(controller=None):
+    controller = controller or LightController(
+        store=SettingsStore(
+            Path(__file__).resolve().parents[2] / "data" / "settings.json"
+        )
+    )
+
+    @asynccontextmanager
+    async def lifespan(app):
+        yield
+        await controller.close()
+
+    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
+    app.state.controller = controller
+    app.add_middleware(
+        TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
+    )
+
+    @app.middleware("http")
+    async def local_commands(request: Request, call_next):
+        if request.method in ("POST", "PATCH"):
+            if request.headers.get("x-light-control") != "1":
+                return JSONResponse(
+                    {"detail": "Use the local light interface."}, status_code=403
+                )
+        return await call_next(request)
+
+    @app.get("/api/health")
+    async def health():
+        return {"app": "light-bar-controller", "version": 2}
+
+    @app.post("/api/stop")
+    async def stop_server(background: BackgroundTasks):
+        callback = getattr(app.state, "stop_callback", None)
+        if callback is None:
+            raise HTTPException(503, "Stop is only available in the local server.")
+        background.add_task(callback)
+        return {"stopping": True}
+
+    @app.get("/api/state")
+    async def state():
+        return controller.snapshot()
+
+    @app.get("/api/outputs")
+    async def audio_outputs():
+        try:
+            return [
+                {"id": key, "name": name} for key, name in controller.audio_outputs()
+            ]
+        except Exception as error:
+            raise HTTPException(503, "Audio outputs are unavailable.") from error
+
+    @app.post("/api/connect")
+    async def connection():
+        try:
+            return await controller.reconnect()
+        except Exception as error:
+            raise HTTPException(
+                503, "Cannot connect. Close the phone app, power the light, then retry."
+            ) from error
+
+    @app.post("/api/power")
+    async def power(request: PowerRequest):
+        try:
+            return await controller.set_power(request.power)
+        except Exception as error:
+            raise HTTPException(
+                503, "Power change failed. Check the light connection and retry."
+            ) from error
+
+    @app.patch("/api/settings")
+    async def settings(patch: SettingsPatch):
+        changes = patch.model_dump(exclude_unset=True)
+        if any(value is None for key, value in changes.items() if key != "output"):
+            raise HTTPException(422, "Settings cannot be empty.")
+        try:
+            return await controller.apply(changes)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        except Exception as error:
+            raise HTTPException(
+                503, "Light did not respond. Check the connection and try again."
+            ) from error
+
+    assets = Path(__file__).resolve().parents[2] / "web"
+
+    @app.get("/")
+    async def home():
+        return FileResponse(assets / "index.html")
+
+    app.mount("/static", StaticFiles(directory=assets), name="static")
+    return app
