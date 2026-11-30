@@ -33,12 +33,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument(
+        "--no-voice",
+        action="store_true",
+        help="Disable native voice capture in this server (development/tests)",
+    )
     args = parser.parse_args()
     if not args.no_browser:
         threading.Thread(
             target=open_when_ready, args=(f"http://127.0.0.1:{args.port}",), daemon=True
         ).start()
-    app = create_app()
+    app = create_app(background_voice=not args.no_voice)
     server = uvicorn.Server(
         uvicorn.Config(
             app, host="127.0.0.1", port=args.port, access_log=False, use_colors=False

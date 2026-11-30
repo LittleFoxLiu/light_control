@@ -1,8 +1,16 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let settings = {power:false,color:[255,168,87],second:[100,95,255],brightness:80,mode:'color',effect:1,speed:50,reverse:false,music_mode:0,gain:5,output:null,zones:[[255,168,87],[255,93,108],[183,138,244],[100,137,255],[115,212,186]]};
+let settings = {power:false,color:[255,168,87],second:[100,95,255],brightness:80,mode:'color',effect:1,speed:50,reverse:false,music_mode:0,gain:5,output:null,eq_weights:[1.8,1.6,.8,.35,.45,.7],zones:[[255,168,87],[255,93,108],[183,138,244],[100,137,255],[115,212,186]]};
 let selected = 'color', zone = 0, connected = false, sending = false, revision = 0;
-let applied = structuredClone(settings), viewApplied = false, musicRunning = false, musicLevel = 0, lastMusicLevelAt = 0;
+let applied = structuredClone(settings), viewApplied = false;
+let liveMusic={settings:structuredClone(settings),running:false,level:0,receivedAt:0};
+function recordMusic(data){
+ liveMusic={settings:structuredClone(data.settings),running:data.music_running===true,level:Number(data.music_level)||0,bands:Array.isArray(data.music_bands)?data.music_bands:[0,0,0,0,0,0],raw:Number(data.music_raw_level)||0,weighted:Number(data.music_weighted_level)||0,receivedAt:performance.now()};
+}
+function musicPreviewState(preview=liveMusic.settings){
+ const active=connected&&liveMusic.running&&liveMusic.settings.power&&liveMusic.settings.mode==='music'&&performance.now()-liveMusic.receivedAt<1200;
+ return {settings:{...preview,mode:'music',music_mode:liveMusic.settings.music_mode},level:active?Math.max(0,Math.min(100,liveMusic.level)):0,active};
+}
 let currentHue = 28, dragging = false;
 function isDirty(){return Object.keys(settings).some(k=>k!=='power'&&JSON.stringify(settings[k])!==JSON.stringify(applied[k]));}
 const names = {'#ffad66':'Warm amber','#ff5d6c':'Rose','#b78af4':'Lavender','#6489ff':'Blue','#73d4ba':'Mint','#fff5de':'Warm white','#000000':'Off / black'};
@@ -23,7 +31,7 @@ function render(){
  document.documentElement.style.setProperty('--color',hex(settings.color));document.documentElement.style.setProperty('--second',hex(settings.second));
  document.documentElement.style.setProperty('--flow',`${Math.max(.5,6-settings.speed*.05)}s`);
  document.documentElement.style.setProperty('--zone-gradient','linear-gradient(90deg,'+settings.zones.map((c,i)=>`${hex(c)} ${i/settings.zones.length*100}%,${hex(c)} ${(i+1)/settings.zones.length*100}%`).join(',')+')');
- document.body.classList.toggle('is-off',!settings.power);document.body.classList.toggle('motion-active',settings.mode==='motion'&&settings.power);document.body.classList.toggle('chunks-active',settings.mode==='chunks');document.body.classList.toggle('reverse',settings.reverse);
+ document.body.classList.toggle('motion-active',shown.mode==='motion');document.body.classList.toggle('music-active',shown.mode==='music');document.body.classList.toggle('chunks-active',settings.mode==='chunks');document.body.classList.toggle('reverse',settings.reverse);
  $('power').disabled=sending;$('power').setAttribute('aria-checked',String(applied.power));$('power-label').textContent=applied.power?'Turn off':'Turn on';
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===settings.mode)));
  $('color-controls').hidden=settings.mode==='music';$('music-controls').hidden=settings.mode!=='music';$('motion-controls').hidden=settings.mode!=='motion';$('music-pattern').hidden=settings.mode!=='music';$('brightness-group').hidden=settings.mode==='music';$('zones-controls').hidden=settings.mode!=='chunks';$('second-slot').hidden=settings.mode!=='motion';
@@ -49,8 +57,8 @@ async function applySettings(){
  sending=true;const submitted=structuredClone(settings),version=revision;delete submitted.power;render();status('Changing light settings?');
  try{
   const data=await request('/api/settings','PATCH',submitted);
-  applied=structuredClone(data.settings);connection(data.connected);
-  musicRunning=data.music_running;musicLevel=data.music_level;lastMusicLevelAt=performance.now();
+  applied=structuredClone(data.settings);connection(data.connected);recordMusic(data);
+  
   if(version===revision)settings=structuredClone(applied);
   status(isDirty()?'Settings changed ? newer edits are preview only':data.feedback);
  }catch(error){status(error.message+' ? changes not confirmed',true);}
@@ -75,7 +83,7 @@ async function setPower(){
  try{
   const data=await request('/api/power','POST',{power:enabled});
   applied=structuredClone(data.settings);settings.power=applied.power;
-  connection(data.connected);musicRunning=data.music_running;musicLevel=data.music_level;lastMusicLevelAt=performance.now();
+  connection(data.connected);recordMusic(data);
   status(isDirty()?data.feedback+' Preview edits are not applied.':data.feedback);
  }catch(error){status(error.message,true);}
  finally{sending=false;render();}
@@ -84,32 +92,30 @@ $('power').onclick=setPower;
 for(const key of ['brightness','speed','gain']){$(key).addEventListener('input',e=>change({[key]:Number(e.target.value)}));}
 $('effect').onchange=e=>change({effect:Number(e.target.value)},true);$('music-mode').onchange=e=>change({music_mode:Number(e.target.value)},true);$('reverse').onclick=()=>change({reverse:!settings.reverse},true);$('audio-output').onchange=e=>change({output:e.target.value||null},true);
 $('add-zone').onclick=()=>{if(settings.zones.length<7){zone=settings.zones.length;change({zones:[...settings.zones,[255,255,255]]});}};$('remove-zone').onclick=()=>{if(settings.zones.length>2){zone=Math.min(zone,settings.zones.length-2);change({zones:settings.zones.slice(0,-1)});}};
-$('connect').onclick=async()=>{if(connected){status('Connected');return;}const button=$('connect');button.disabled=true;$('connection-label').textContent='Connecting…';status('Connecting to your light…');try{const data=await request('/api/connect','POST');connection(data.connected);status(data.feedback);}catch(error){connection(false);status(error.message,true);}finally{button.disabled=false;}};
+$('connect').onclick=async()=>{if(connected){status('Connected');return;}const button=$('connect');button.disabled=true;$('connection-label').textContent='Connecting…';status('Connecting to your light…');try{const data=await request('/api/connect','POST');connection(data.connected);recordMusic(data);status(data.feedback);}catch(error){connection(false);status(error.message,true);}finally{button.disabled=false;}};
 async function loadOutputs(){try{const list=await request('/api/outputs');$('audio-output').replaceChildren(new Option('Default speakers',''),...list.map(x=>new Option(x.name,x.id)));$('audio-output').value=settings.output||'';}catch(error){status(error.message,true);}}
 async function refreshState(initial=false){
  const data=await request('/api/state');const dirty=isDirty();
- applied=structuredClone(data.settings);connection(data.connected);
- musicRunning=data.music_running;musicLevel=data.music_level;lastMusicLevelAt=performance.now();
- if(initial||!dirty){settings=structuredClone(applied);render();}else{settings.power=applied.power;render();}
+ applied=structuredClone(data.settings);connection(data.connected);recordMusic(data);
+ 
+ if(!dirty){settings=structuredClone(applied);render();}else{settings.power=applied.power;render();}
  if(initial){status(data.feedback==='Ready'?'Edit the preview, then click Change settings.':data.feedback);if(settings.mode==='music')loadOutputs();}
 }
 async function poll(){
  if(!sending){try{await refreshState();}catch{connection(false);if(!isDirty())status('Local server unavailable.',true);}}
- setTimeout(poll,document.hidden?1500:(settings.mode==='music'||applied.mode==='music'?80:1200));
+ const musicVisible=!$('eq-page').hidden||settings.mode==='music'||applied.mode==='music'||(!$('commands-page').hidden&&$('command-kind').value==='music');
+ setTimeout(poll,document.hidden?1000:musicVisible?80:1200);
 }
 async function init(){
  drawWheel();render();
- try{await refreshState(true);}catch{status('Local server unavailable. Start the web launcher.',true);}
  LightPreview.start(()=>{
   const preview=viewApplied?applied:settings;
-  const fresh=musicRunning&&performance.now()-lastMusicLevelAt<1200;
-  const gainRatio=viewApplied?1:settings.gain/Math.max(.1,applied.gain);
-  const level=fresh?Math.max(1,Math.min(100,musicLevel*gainRatio)):0;
-  document.body.classList.toggle('music-active',fresh&&preview.mode==='music'&&preview.power);
-  document.querySelector('.music-visual').style.setProperty('--audio-level',String(Math.max(.06,level/100)));
-  if(preview.mode==='music'&&!fresh)$('preview-caption').textContent='NO LIVE AUDIO LEVEL';
-  return {settings:preview,level};
+  if(preview.mode!=='music')return {settings:preview};
+  const live=musicPreviewState(preview);
+  $('preview-caption').textContent=live.active?'LIVE MUSIC':'MUSIC IDLE';
+  return live;
  });
+ try{await refreshState(true);}catch{status('Local server unavailable. Start the web launcher.',true);}
  poll();
 }
 init();

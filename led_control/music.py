@@ -3,6 +3,7 @@
 import asyncio
 from .audio.capture import LoopbackCapture
 from .audio.levels import amplitude, LevelSmoother
+from .audio.equalizer import DEFAULT_WEIGHTS, weighted_level
 from .config import CHAR, RHYTHM_CHAR
 
 INTERVAL = 0.02  # 50 Hz target; actual speed depends on BLE and firmware.
@@ -16,6 +17,9 @@ class MusicOutput:
         self.device_id = None
         self.mode, self.gain = 0, 5.0
         self.last_amplitude = 1
+        self.eq_weights = DEFAULT_WEIGHTS
+        self.last_bands = (0.0,) * 6
+        self.last_raw = self.last_weighted = 0.0
 
     @property
     def running(self):
@@ -39,6 +43,17 @@ class MusicOutput:
             raise
         self.client, self.mode = client, mode
         self.last_amplitude = 1
+        self.last_bands = (0.0,) * 6
+        self.last_raw = self.last_weighted = 0.0
+        try:
+            await asyncio.wait_for(self.client.write_gatt_char(
+                RHYTHM_CHAR, self.encode(mode, 1),
+                response="write-without-response" not in char.properties,
+            ), 3)
+        except BaseException:
+            await self.source.close()
+            self.source = None
+            raise
         self.task = asyncio.create_task(
             self._stream(char), name="speaker-output-rhythm"
         )
@@ -48,9 +63,16 @@ class MusicOutput:
         smoother = LevelSmoother()
         last_update = asyncio.get_running_loop().time() - INTERVAL
         try:
+            await asyncio.sleep(INTERVAL)
             while self.client.is_connected:
                 started = asyncio.get_running_loop().time()
-                target = amplitude(self.source.level(), self.gain)
+                if hasattr(self.source, "spectrum"):
+                    self.last_raw, self.last_bands = self.source.spectrum()
+                    self.last_weighted = weighted_level(self.last_bands, self.eq_weights)
+                else:  # Compatibility with injected audio sources in console/tests.
+                    self.last_raw = self.last_weighted = self.source.level()
+                    self.last_bands = (0.0,) * 6
+                target = amplitude(self.last_weighted, self.gain)
                 self.last_amplitude = smoother.update(target, started - last_update)
                 last_update = started
                 await asyncio.wait_for(

@@ -1,5 +1,6 @@
 """Open the website, starting one hidden persistent controller if necessary."""
 
+import argparse
 import ctypes
 from ctypes import wintypes
 import json
@@ -23,7 +24,7 @@ def healthy():
         return False
 
 
-def launch():
+def launch(*, open_browser=True):
     # Serialize simultaneous double-clicks without leaving a stale lock file.
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.CreateMutexW.restype = wintypes.HANDLE
@@ -74,15 +75,20 @@ def launch():
         if acquired:
             kernel.ReleaseMutex(mutex)
         kernel.CloseHandle(mutex)
-    webbrowser.open(URL)
+    if open_browser:
+        webbrowser.open(URL)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--background", action="store_true", help="Start/reuse the controller without opening a browser.")
+    args = parser.parse_args()
     try:
-        launch()
+        launch(open_browser=not args.background)
     except Exception as error:
         (ROOT / "logs").mkdir(exist_ok=True)
         with (ROOT / "logs/launcher.log").open("a", encoding="utf-8") as log:
             log.write(str(error) + "\n")
-        ctypes.windll.user32.MessageBoxW(None, str(error), "Light bar", 0x10)
+        if not args.background:
+            ctypes.windll.user32.MessageBoxW(None, str(error), "Light bar", 0x10)
         sys.exit(1)

@@ -37,3 +37,5 @@ The 31 tests cover packet equivalence, validated immutable settings, configurabl
 
 
 Power and persistence: LightController.set_power accepts only a boolean and delegates to the existing profile application path; it cannot receive browser draft fields. The website exposes it as POST /api/power with a dedicated strict schema. The website's SettingsPatch request excludes power in the browser, preventing a stale draft from toggling it. storage.SettingsStore validates and normalizes saved profiles through LightSettings, writes with fsync plus atomic replacement, and loads with power false so application startup never turns on the lamp by itself. Only the default website controller gets a disk store; injected test controllers and the console demo do not write production state files.
+
+Custom speech mappings: led_control/voice/custom.py validates and persists keyword/action pairs; web/voice/custom.js manages the Voice commands page. The background listener reloads recognition grammar after mapping changes.

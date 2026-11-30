@@ -22,22 +22,29 @@ _model = None
 _lock = Lock()
 
 
-def create_recognizer():
+def get_model():
     global _model
     try:
-        from vosk import KaldiRecognizer, Model
+        from vosk import Model
     except ImportError as error:
-        raise RuntimeError(
-            "Install requirements-voice.txt, then restart the server."
-        ) from error
+        raise RuntimeError("Install requirements-voice.txt, then restart the server.") from error
     with _lock:
         if _model is None:
             if not (MODEL_PATH / "am" / "final.mdl").is_file():
-                raise RuntimeError(
-                    "Voice model missing. Run python -m scripts.setup_voice first."
-                )
+                raise RuntimeError("Voice model missing. Run python -m scripts.setup_voice first.")
             _model = Model(str(MODEL_PATH))
-    # [unk] gives unrelated speech an alternative to the supported commands.
-    recognizer = KaldiRecognizer(_model, 16000, json.dumps([*COMMANDS, "[unk]"]))
+    return _model
+
+
+def validate_phrases(phrases):
+    model = get_model()
+    missing = sorted({word for phrase in phrases for word in phrase.split() if model.vosk_model_find_word(word) < 0})
+    if missing:
+        raise ValueError("Speech model does not know: " + ", ".join(missing) + ". Choose different words.")
+
+
+def create_recognizer(phrases=None):
+    from vosk import KaldiRecognizer
+    recognizer = KaldiRecognizer(get_model(), 16000, json.dumps([*(phrases if phrases is not None else COMMANDS), "[unk]"]))
     recognizer.SetWords(True)
     return recognizer

@@ -14,6 +14,8 @@ COMMANDS = {
     "brightness high": {"brightness": 100},
     "music mode": {"mode": "music"},
     "color mode": {"mode": "color"},
+    "motion mode": {"mode": "motion"},
+    "chunk mode": {"mode": "chunks"},
 }
 
 
@@ -23,10 +25,28 @@ def match_command(text):
     return dict(command) if command is not None else None
 
 
+def normalize_phrase(text):
+    return " ".join(re.sub(r"[^a-z0-9\s]", " ", text.lower()).split())
+
+
+def evaluate_command(text, aliases=None):
+    """Accept one complete supported phrase, without a wake prefix."""
+    text = normalize_phrase(text)
+    action = aliases.get(text) if aliases is not None else text
+    changes = action if isinstance(action, dict) else match_command(action) if isinstance(action, str) else None
+    accepted = changes is not None
+    return {
+        "accepted": accepted,
+        "reason": "command" if accepted else "unsupported" if text else "empty",
+        "command": text if accepted else None,
+        "action": action if accepted else None,
+    }
+
+
 async def dispatch(controller, text):
-    changes = match_command(text)
+    changes = dict(text) if isinstance(text, dict) else match_command(text)
     if changes is None:
         return None
-    if "power" in changes:
+    if set(changes) == {"power"}:
         return await controller.set_power(changes["power"])
     return await controller.apply(changes)

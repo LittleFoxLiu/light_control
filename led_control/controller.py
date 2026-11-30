@@ -51,6 +51,9 @@ class LightController:
             "connected": bool(self.client and self.client.is_connected),
             "music_running": self.music.running,
             "music_level": self.music.last_amplitude,
+            "music_bands": list(getattr(self.music, "last_bands", (0.0,) * 6)),
+            "music_raw_level": getattr(self.music, "last_raw", 0.0),
+            "music_weighted_level": getattr(self.music, "last_weighted", 0.0),
             "feedback": self.feedback,
         }
 
@@ -86,6 +89,13 @@ class LightController:
             if desired.output != before.output and desired.output is not None:
                 if desired.output not in {item[0] for item in self.output_provider()}:
                     raise ValueError("That audio output is no longer available.")
+            if set(changes) == {"eq_weights"}:
+                if self.store:
+                    self.store.save(desired)
+                self.music.eq_weights = desired.eq_weights
+                self.settings = desired
+                self.feedback = "Music EQ saved."
+                return self.snapshot()
             if not desired.power:
                 await self.music.stop()
                 if changes.get("power") is False:
@@ -95,8 +105,6 @@ class LightController:
                     self.feedback = "Saved · turn on to apply"
             else:
                 await self.ensure_connected()
-                if not before.power:
-                    await self.send(power_command(True))
                 if desired.mode == "music":
                     restart = (
                         not self.music.running
@@ -104,6 +112,7 @@ class LightController:
                         or desired.output != before.output
                     )
                     self.music.gain = desired.gain
+                    self.music.eq_weights = desired.eq_weights
                     if restart:
                         await self.music.stop()
                         self.music.device_id = desired.output
@@ -126,6 +135,12 @@ class LightController:
                                 desired.second,
                             )
                         )
+                if not before.power:
+                    try:
+                        await self.send(power_command(True))
+                    except BaseException:
+                        await self.music.stop()
+                        raise
             self.settings = desired
             if self.store:
                 try:

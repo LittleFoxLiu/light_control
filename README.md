@@ -107,8 +107,29 @@ The controller atomically saves successful applied profiles in data/settings.jso
 The power/persistence update was activated in the background controller, and the previously active music profile was restored successfully. 37 automated tests and browser interaction checks passed, including power changes while dirty drafts exist and restoration after a controller restart.
 
 ### RGB music preview
-The webpage's music bar now renders a moving RGB spectrum rather than holding the chosen static color. Its lit length still follows the active transmitted audio level. This is a browser visualization change; physical music colors continue to be selected by the lamp's native rhythm mode because its rhythm packets contain mode and level, not an RGB field. Static colors and motion/chunk previews are unaffected. Browser checks verify multiple simultaneous hues, color movement over time, and audio-length response.
+
+Music previews use the controller's live transmitted rhythm level and applied pattern, with fast status polling. They go dark when the light is off, disconnected, not in active music mode, or status becomes stale. Unapplied gain/pattern edits do not change the live preview. This applies to the voice preset editor's music preview as well. RGB appearance remains simulated because the lamp does not report per-LED colors. Color, motion and chunk previews remain local simulations independent of physical light state.
 
 ## Voice command demo
 
 The website includes an optional offline English speech-to-text + rules demo using Vosk. See [voice setup, supported commands, latency and training guidance](docs/voice_input.md). Install requirements-voice.txt and run python -m scripts.setup_voice, then restart the controller and select Start microphone.
+
+## Continuous background voice
+
+Voice capture runs in the laptop controller and continues with the browser closed. Say a supported command directly, such as "light on", "red light", or "brightness high"; no prefix is required. Pause/Resume and Test only are in the expandable Voice test panel. Its text Test button checks a command without controlling the light. Enable Test only to try microphone recognition without changing the light. See [voice input](docs/voice_input.md) for setup and supported commands.
+
+## Start automatically with Windows
+
+Automatic startup is installed for this Windows user. At sign-in, Light bar starts the hidden light controller and microphone voice listener without opening the website. The launcher reuses an existing controller, so opening the desktop shortcut does not create another instance. The light is not automatically powered on; the last saved light profile is used when you turn it on. Voice listening and Test only continue to follow the saved preferences.
+
+Double-click enable_startup.bat to install/update the Startup shortcut, or disable_startup.bat to remove automatic startup without stopping the current session. Re-enable after moving the project. The shortcut is named Light bar background in the current user's Windows Startup folder. The program starts after sign-in, rather than before Windows login. Use the desktop Light bar shortcut whenever you want to open the webpage. Startup failures are logged in logs/launcher.log and logs/web-server.log.
+
+## Custom voice commands
+
+The Voice commands tab lets you create and edit spoken keywords with complete light settings: exact hex colors, motion effects and direction/speed, chunk colors, brightness, and music settings. Choose whether a scene also turns the light on, or create power-only and brightness-only commands. Use light settings copies the website settings into the editor. All commands, including defaults, can be removed; Restore built-ins brings defaults back. Presets and removals persist across restarts and Windows sign-ins, and existing mappings migrate automatically. Saving or testing never executes the preset. See docs/voice_input.md.
+
+Power-on now prepares the saved scene before sending TURN on. Music capture and an initial low-level rhythm packet are prepared first, avoiding a wait for audio startup while the lamp shows its previous color. The change applies to voice, website, and console power commands.
+
+## Music EQ
+
+The Music EQ tab provides six adjustable frequency-band weights and live input/weighted meters. Beat defaults emphasize bass and reduce vocal-range mid frequencies; Flat restores equal weighting. Change settings applies and saves only the EQ, preserving other unfinished light edits. The light's music signal uses FFT band energy, then existing sensitivity and smoothing; speaker playback is unchanged. Frequency EQ does not separate vocals from instruments. See [music EQ](docs/music_eq.md).

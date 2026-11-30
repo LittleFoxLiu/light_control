@@ -57,7 +57,7 @@ class ConsoleTests(unittest.IsolatedAsyncioTestCase):
                 "quit",
             ]
         )
-        self.assertEqual(client.writes[0][1], protocol.power_command(True))
+        self.assertEqual(client.writes[1][1], protocol.power_command(True))
         self.assertEqual(
             AES.new(protocol.KEY, AES.MODE_ECB).decrypt(client.writes[-2][1]).hex(),
             "0e53474c53010164197f000000007f00",

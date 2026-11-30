@@ -7,8 +7,8 @@
     const h=mod(turn,1)*6,section=Math.floor(h),f=h-section;
     return [[1,f,0],[1-f,1,0],[0,1,f],[0,1-f,1],[f,0,1],[1,0,1-f]][section].map(v=>Math.round(v*255));
   }
+  // Non-music settings are simulated; music receives a live transmitted level.
   function frame(s,seconds,musicLevel=0,count=140){
-    if(!s.power)return Array.from({length:count},()=>[16,19,17]);
     const a=s.color,b=s.second,period=0.4+(100-s.speed)*0.056;
     const phase=seconds/period,reverse=s.reverse?-1:1;
     const brightness=s.mode==='music'?1:s.brightness/100;
@@ -47,12 +47,16 @@
     function draw(now){
       requestAnimationFrame(draw);
       if(now-last<30)return;last=now;
-      const {settings,level}=getState();
-      const pixels=frame(settings,reduced.matches?0:now/1000,level);
+      const {settings,level=0}=getState();
+      const seconds=now/1000*(reduced.matches?.2:1);
+      // Use a gentle crossfade instead of flashing when reduced motion is requested.
+      const shown=reduced.matches&&settings.mode==='motion'&&settings.effect===9?{...settings,effect:8}:settings;
+      const pixels=frame(shown,seconds,level);
+      document.querySelector('.music-visual').style.setProperty('--audio-level',String(level/100));
       const mean=[0,0,0];
       pixels.forEach((c,i)=>{ctx.fillStyle=`rgb(${c.join(',')})`;ctx.fillRect(i*canvas.width/pixels.length,0,Math.ceil(canvas.width/pixels.length),canvas.height);c.forEach((v,k)=>mean[k]+=v/pixels.length);});
       glow.style.background=`rgb(${mean.map(Math.round).join(',')})`;
-      glow.style.opacity=settings.power?String(Math.max(...mean)/255*.3):'0';
+      glow.style.opacity=String(Math.max(...mean)/255*.3);
     }
     requestAnimationFrame(draw);
   }

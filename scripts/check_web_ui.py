@@ -69,6 +69,25 @@ def main():
         assert page.get_by_role(
             "button", name="Change settings", exact=True
         ).is_disabled()
+        def assert_animated(target):
+            target.wait_for_timeout(100)
+            before = target.locator("#bar-preview").evaluate("e=>e.toDataURL()")
+            target.wait_for_timeout(350)
+            after = target.locator("#bar-preview").evaluate("e=>e.toDataURL()")
+            assert before != after, "Selected preview must animate without hardware or audio"
+            assert target.locator("#bar-preview").evaluate(
+                "e=>Array.from(e.getContext('2d').getImageData(0,0,e.width,1).data).some((v,i)=>i%4!==3&&v>30)"
+            ), "Preview must contain visible colors"
+
+        # The physical light is off, disconnected, and has no audio stream.
+        page.get_by_role("tab", name="Motion", exact=True).click()
+        page.locator("#effect").select_option("1")
+        assert_animated(page)
+        page.get_by_role("tab", name="Music", exact=True).click()
+        page.wait_for_timeout(120)
+        assert page.locator('#bar-preview').evaluate("e=>!Array.from(e.getContext('2d').getImageData(0,0,e.width,1).data).some((v,i)=>i%4!==3&&v>0)")
+        assert patches == [] and power_requests == []
+        page.get_by_role("button", name="Revert", exact=True).click()
         page.get_by_role("switch", name="Light power").click()
         page.wait_for_function("!sending && applied.power")
         assert power_requests == [True]
@@ -95,7 +114,7 @@ def main():
         ).is_enabled()
         # Test deterministic renderer independently of canvas animation timing.
         page.evaluate("""()=>{
-            const s=structuredClone(settings);s.power=true;s.mode='color';s.brightness=50;s.color=[200,100,0];
+            const s=structuredClone(settings);s.power=false;s.mode='color';s.brightness=50;s.color=[200,100,0];
             const f=LightPreview.frame;
             if(JSON.stringify(f(s,0)[0])!=='[100,50,0]')throw Error('Brightness preview');
             s.brightness=0;if(f(s,0).some(c=>c.some(v=>v!==0)))throw Error('Black preview');
@@ -180,6 +199,19 @@ def main():
                 )
                 assert panel["s"] <= panel["h"] + 1, (width, height, mode, panel)
         assert len(patches) == 3, "Layout/tab changes must remain preview-only"
+        assert not errors, errors
+        # A stalled initial API call must not delay the local animation loop.
+        pending = browser.new_page(viewport={"width": 1366, "height": 768})
+        pending.on("pageerror", lambda e: errors.append(str(e)))
+        pending.route("**/api/**", lambda route: None if route.request.url.endswith("/api/state") else route_api(route))
+        pending.goto(URL, wait_until="domcontentloaded")
+        pending.get_by_role("tab", name="Motion", exact=True).click()
+        pending.locator("#effect").select_option("1")
+        assert_animated(pending)
+        pending.emulate_media(reduced_motion="reduce")
+        assert_animated(pending)
+        pending.close()
+        assert len(patches) == 3 and power_requests == [True, False, True]
         assert not errors, errors
         browser.close()
     print(

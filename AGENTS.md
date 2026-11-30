@@ -1,0 +1,23 @@
+﻿# Project instructions
+
+## Interface style (user preference)
+
+Keep the PC website concise and focused on controlling the light.
+
+- Use short functional labels and brief status messages.
+- Do not add slogans, repeated explanations, long instructions, or implementation details to the interface.
+- Keep test/demo panels compact. Show only the controls, current result, and essential feedback; place supported-command lists or advanced details behind collapsed sections.
+- Put setup, training, technical explanations, and troubleshooting guidance in docs/ instead of repeating them on the page. Tooltips may provide optional context.
+- Keep all tabs visually consistent with the shared two-panel layout, cream/sage colors, typography, form controls, and button styles. Show all voice commands in one alphabetical list without built-in/custom groups or labels; all commands, including built-ins, can be removed. Custom voice commands store user-selected light settings, including exact colors, motion and chunks.
+- Preserve the compact PC layout. Check common laptop viewports when adding controls so the main interface does not require scrolling or clip controls.
+- Simplifying text must preserve accessible labels, keyboard operation, errors, and existing behavior.
+
+This preference applies to all future UI changes, including new features and test panels.
+
+## Light preview
+
+The website simulates non-music selected settings locally, independently of physical power, Bluetooth and server response time. Music previews (including the voice preset editor) follow the active controller's transmitted music level, applied rhythm pattern, power and connection/running state. Stop showing activity if the live data becomes stale; do not substitute a fake beat. RGB appearance is still a simulation, not LED readback. Editing any preview must never send light-control commands; retain the explicit Change settings action and immediate power button.
+
+## Music EQ
+
+Music EQ adjusts the light signal only, using six FFT frequency bands. Default weights emphasize bass and reduce midrange; do not describe frequency weighting as true vocal/instrument separation. EQ edits preview locally and apply only through Change settings, preserving pending edits on other tabs. Keep live input/weighted meters and the light-output meter clear about draft versus applied values.

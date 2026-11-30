@@ -4,9 +4,11 @@ from dataclasses import replace
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 from led_control import LightController, LightSettings
-from led_control.protocol import color_command, power_command
+from led_control.protocol import color_command, power_command, rhythm_command, encrypt_command
+from led_control.config import RHYTHM_CHAR
+from led_control.music import MusicOutput
 from led_control.storage import SettingsStore
 from tests.fakes import FakeLight, FakeMusic
 
@@ -64,7 +66,7 @@ class PowerTests(unittest.IsolatedAsyncioTestCase):
             await controller.set_power(True)
             self.assertEqual(controller.settings, expected)
             self.assertEqual(
-                light.writes[-1][1],
+                light.writes[-2][1],
                 color_command((255, 0, 0), 3, True, 25, 60, expected.second),
             )
             await controller.close()
@@ -92,6 +94,37 @@ class PowerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(music.running)
         self.assertEqual((music.mode, music.gain), (2, 8))
         await controller.close()
+
+    async def test_scene_is_prepared_before_power_on_in_every_mode(self):
+        class Source:
+            def __init__(self, device): pass
+            async def start(self): pass
+            def level(self): return 0.1
+            async def close(self): pass
+        for mode in ("color", "motion", "chunks", "music"):
+            with self.subTest(mode=mode):
+                light = FakeLight()
+                music = MusicOutput(rhythm_command, encrypt_command(bytes([5]) + b"STOPR"), Source)
+                controller = LightController(AsyncMock(return_value=light), music, initial=LightSettings(mode=mode))
+                await controller.set_power(True)
+                on = next(i for i, w in enumerate(light.writes) if w[1] == power_command(True))
+                self.assertGreater(on, 0)
+                if mode == "music":
+                    self.assertEqual(light.writes[on-1], (RHYTHM_CHAR, rhythm_command(0, 1)))
+                elif mode in ("color", "motion"):
+                    self.assertEqual(light.writes[on-1][1], color_command(controller.settings.color, controller.settings.effect if mode == "motion" else 0, controller.settings.reverse, controller.settings.brightness, controller.settings.speed, controller.settings.second))
+                else:
+                    self.assertEqual(on, len(light.writes)-1)
+                await controller.close()
+
+    async def test_failed_scene_preparation_does_not_power_on(self):
+        light = FakeLight()
+        controller = LightController(AsyncMock(return_value=light), FakeMusic())
+        with patch.object(controller, "send", AsyncMock(side_effect=RuntimeError("Scene failed"))):
+            with self.assertRaisesRegex(RuntimeError, "Scene failed"):
+                await controller.set_power(True)
+        self.assertFalse(controller.settings.power)
+        self.assertNotIn(power_command(True), [w[1] for w in light.writes])
 
     async def test_power_rejects_non_boolean_before_hardware(self):
         connect = AsyncMock()

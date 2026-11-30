@@ -1,50 +1,34 @@
 'use strict';
 (()=>{
- const button=document.getElementById('voice-toggle'),label=document.getElementById('voice-status');
- let stream,context,node,source,socket,active=false,generation=0;
- function stop(message='Microphone off. Audio is processed locally and is not saved.'){
-  generation++;active=false;socket?.close();socket=null;node?.disconnect();source?.disconnect();
-  stream?.getTracks().forEach(track=>track.stop());stream=null;
-  if(context)context.close().catch(()=>{});context=null;
-  button.textContent='Start microphone';button.setAttribute('aria-pressed','false');label.textContent=message;
+ const button=document.getElementById('voice-toggle'),label=document.getElementById('voice-status'),testOnly=document.getElementById('voice-test-only');
+ let state=null,busy=false,lastDecision='';
+ const output=document.getElementById('voice-test-result');
+ function showCommandResult(decision){
+  output.hidden=false;
+  output.textContent=decision.accepted?`Recognized: ${decision.command}.`:'Unknown command.';
  }
- button.onclick=async()=>{
-  if(active){stop();return;}
-  active=true;const attempt=++generation;button.textContent='Stop microphone';button.setAttribute('aria-pressed','true');
-  label.textContent='Requesting microphone and loading model…';
+ function show(data){
+  const decisionKey=JSON.stringify(data.decision||null);
+  if(data.decision&&decisionKey!==lastDecision)showCommandResult(data.decision);
+  lastDecision=decisionKey;
+  state=data;button.textContent=data.listening?'Pause':'Resume';button.setAttribute('aria-label',data.listening?'Pause listening':'Resume listening');button.setAttribute('aria-pressed',String(data.listening));
+  testOnly.checked=data.test_only;
+  label.title=data.error||data.message||'';
+  label.textContent=data.error?'Microphone unavailable.':!data.listening?'Paused.':!data.ready?'Starting...':data.busy?'Applying command...':data.message?.startsWith('Command failed')?'Command failed.':data.message?.startsWith('Applied:')?'Command applied.':data.decision?.reason==='unsupported'?'Unknown command.':data.decision?.accepted&&data.test_only?'Recognized (test only).':'Listening.';
+  document.getElementById('voice-transcript').textContent=data.transcript||'—';
+  document.getElementById('voice-phrases').textContent=data.phrases.join(' · ');
+ }
+ async function refresh(){
+  if(!busy){try{show(await request('/api/voice'));}catch{label.textContent='Listener unavailable.';}}
+  setTimeout(refresh,document.hidden?2000:250);
+ }
+ button.onclick=async()=>{if(!state||busy)return;busy=true;button.disabled=true;try{show(await request('/api/voice/listening','POST',{enabled:!state.listening}));}catch(e){label.textContent=e.message;}finally{busy=false;button.disabled=false;}};
+ testOnly.onchange=async()=>{busy=true;try{show(await request('/api/voice/test-mode','POST',{enabled:testOnly.checked}));}catch(e){label.textContent=e.message;testOnly.checked=state?.test_only||false;}finally{busy=false;}};
+ document.getElementById('voice-test-command').onclick=async()=>{
   try{
-   if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode)throw new Error('Use a current browser on localhost with microphone support.');
-   const capture=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
-   if(attempt!==generation){capture.getTracks().forEach(t=>t.stop());return;}
-   stream=capture;context=new AudioContext({sampleRate:16000});await context.resume();
-   await context.audioWorklet.addModule('/static/voice/pcm-worklet.js');
-   if(attempt!==generation)return;
-   if(context.sampleRate!==16000)throw new Error('This browser cannot provide 16 kHz voice audio.');
-   source=context.createMediaStreamSource(stream);node=new AudioWorkletNode(context,'voice-pcm');
-   const ws=new WebSocket(`${location.protocol==='https:'?'wss:':'ws:'}//${location.host}/api/voice/stream`);socket=ws;
-   ws.onmessage=event=>{
-    if(attempt!==generation)return;
-    const data=JSON.parse(event.data);
-    if(data.type==='ready'){
-     label.textContent='Listening. Say a supported phrase, then pause.';
-     node.port.onmessage=e=>{if(ws.readyState===WebSocket.OPEN){if(ws.bufferedAmount>64000){stop('Voice connection fell behind. Start microphone to retry.');return;}ws.send(e.data);}};
-     source.connect(node);node.connect(context.destination);
-    }
-    if(data.type==='partial'||data.type==='transcript')document.getElementById('voice-transcript').textContent=data.text||'—';
-    if(data.type==='command'){
-     label.textContent=data.matched?`Applied “${data.text}” · decode ${data.decode_ms} ms · controller ${data.dispatch_ms} ms`:'Unsupported phrase. No command sent.';
-     if(data.state){
-      const dirty=isDirty();applied=structuredClone(data.state.settings);if(!dirty)settings=structuredClone(applied);else settings.power=applied.power;
-      connection(data.state.connected);musicRunning=data.state.music_running;musicLevel=data.state.music_level;lastMusicLevelAt=performance.now();render();
-     }
-    }
-    if(data.type==='error')stop(data.message);
-   };
-   ws.onerror=()=>{if(attempt===generation)stop('Voice connection failed. Check voice setup and restart the server.');};
-   ws.onclose=()=>{if(attempt===generation)stop('Voice session ended. Start microphone to retry.');};
-  }catch(error){if(attempt===generation)stop(error.message);}
+   const result=await request('/api/voice/test','POST',{text:document.getElementById('voice-test-input').value});
+   showCommandResult(result);
+  }catch(e){output.hidden=false;output.textContent='Test unavailable.';output.title=e.message;}
  };
- window.addEventListener('pagehide',()=>stop());
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop('Microphone stopped because this page is hidden.');});
- fetch('/api/voice').then(r=>r.json()).then(data=>{document.getElementById('voice-phrases').textContent=data.phrases.join(' · ');}).catch(()=>{document.getElementById('voice-phrases').textContent='Voice server unavailable.';});
+ refresh();
 })();

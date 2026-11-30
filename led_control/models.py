@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import dataclass
+from .audio.equalizer import DEFAULT_WEIGHTS, validate_weights
 
 
 @dataclass(frozen=True)
@@ -24,8 +25,10 @@ class LightSettings:
     music_mode: int = 0
     gain: float = 5.0
     output: str | None = None
+    eq_weights: tuple[float, ...] = DEFAULT_WEIGHTS
 
     def __post_init__(self):
+        object.__setattr__(self, "eq_weights", validate_weights(self.eq_weights))
         for key in ("power", "reverse"):
             if type(getattr(self, key)) is not bool:
                 raise ValueError(f"{key} must be true or false.")

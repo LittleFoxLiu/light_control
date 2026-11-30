@@ -10,6 +10,7 @@ import sys
 import time
 
 from .levels import audio_level
+from .equalizer import BandAnalyzer
 
 
 def outputs():
@@ -48,14 +49,16 @@ def _capture_worker(device_id, shared, ready, stop, errors):
             raise RuntimeError("Selected endpoint is not playback loopback.")
         if speaker.channels < 2:
             raise RuntimeError("Select a stereo playback output for Windows loopback.")
+        analyzer = BandAnalyzer()
         with source.recorder(
             samplerate=48000, channels=None, blocksize=2048
         ) as recorder:
             ready.set()
             while not stop.is_set():
                 data = recorder.record(numframes=960)
+                bands = analyzer.update(data)
                 with shared.get_lock():
-                    shared[0], shared[1] = audio_level(data), time.monotonic()
+                    shared[:] = [audio_level(data), time.monotonic(), *bands]
     except Exception as error:
         errors.put(str(error))
         ready.set()
@@ -64,7 +67,7 @@ def _capture_worker(device_id, shared, ready, stop, errors):
 class LoopbackCapture:
     def __init__(self, device_id=None):
         ctx = mp.get_context("spawn")
-        self.shared = ctx.Array("d", [0, 0])
+        self.shared = ctx.Array("d", [0.0] * 8)
         self.ready, self.stopped = ctx.Event(), ctx.Event()
         self.errors = ctx.Queue()
         self.closed = False
@@ -95,16 +98,20 @@ class LoopbackCapture:
         if not self.process.is_alive():
             raise RuntimeError("Playback capture exited.")
 
-    def level(self):
+    def spectrum(self):
         error = self.error()
         if error:
             raise RuntimeError(error)
         if not self.process.is_alive():
             raise RuntimeError("Playback capture stopped.")
         with self.shared.get_lock():
-            value, timestamp = self.shared[:]
-        # Never repeat an old loud level if playback pauses or capture stalls.
-        return value if time.monotonic() - timestamp < 0.3 else 0.0
+            raw, timestamp, *bands = self.shared[:]
+        if time.monotonic() - timestamp >= 0.3:
+            return 0.0, (0.0,) * 6
+        return raw, tuple(bands)
+
+    def level(self):
+        return self.spectrum()[0]
 
     async def close(self):
         if self.closed:

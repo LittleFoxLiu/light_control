@@ -1,5 +1,7 @@
 # APK light-control reference
 
+For the current laptop implementation compared against the APK, see [Laptop-to-light BLE output reference](laptop_ble_output_reference.md).
+
 Extracted from the supplied iStrip Pro+ 1.3.9 APK. The exact methods and source locations are exported under extracted_controls; this document describes their meaning. These are app capabilities, not a claim that every feature is supported by ISP-38D039 firmware. No configuration, timer, microphone, palette upload, or hardware-setting commands were sent during extraction.
 
 ## Available in the console
@@ -76,7 +78,7 @@ Unless stated otherwise, pad to 16 bytes and encrypt. Symbolic values below are 
 | Scene record | family(0=SGLS/1=MULT), wire_effect, reverse, saturation, speed, color_count, duration_BE16, RGB triplets |
 | Scene upload data | Chunked indexed data on ...960a; PLAYOK/PLAREOK/PLACPOK/ERROR drive the state machine |
 | Scene completion | 05 'PLACP' (sendPlayCompleteCommand) |
-| DIY entry | 06 'SAVEW' 01 |
+| DIY entry | 06 'SMVEW' 01 (literal recovered bytes; caller not identified) |
 | PCB query | 03 'VE' 00 |
 | Firmware query | 03 'VE' 01 |
 | Microphone start | 06 'MIC' enabled duration mode |
@@ -99,7 +101,7 @@ Source signatures, exact initializers and constant resolutions for every method 
 
 ## Palette and playlist details
 
-MutilColorAgreement and LoopPlayAgreement use 18 payload bytes per packet at the smaller MTU, 96 when the app considers the larger MTU available. Arrays include two prefix bytes: actual payload length + 1, then a zero-based packet index. Last frames are allocated at the full packet size with unused zeros. Palette effect IDs 10–24 become wire IDs 0–14. The default palette contains red, orange (#ffa200), yellow, green, blue, magenta, white, with effect-specific differences; effect_defaults.java preserves the complete assignments.
+MutilColorAgreement uses 18 payload bytes at the smaller MTU and 96 at the larger setting. LoopPlayAgreement instead selects up to 18 or 98 payload bytes per record, reducing the size for shorter records. Arrays include two prefix bytes: actual payload length + 1, then a zero-based packet index. Last frames are allocated at the full packet size with unused zeros. Palette effect IDs 10–24 become wire IDs 0–14. The default palette contains red, orange (#ffa200), yellow, green, blue, magenta, white, with effect-specific differences; effect_defaults.java preserves the complete assignments.
 
 Playlist record duration choices from LoopTimeConverter: index 0=10s, 1=20s, 2=40s, 3=60s, 4=120s, 5=300s. Note the app's getTimeStrByIndex lacks a specific index-1 branch and displays its fallback 10s although getTimeByIndex sends 20; the extraction preserves this discrepancy.
 

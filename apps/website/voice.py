@@ -1,90 +1,75 @@
-"""Loopback-only PCM streaming endpoint for the opt-in browser microphone."""
+"""Control/monitor background voice; browser closure never stops listening."""
 
-import asyncio
-import json
-import logging
-from time import perf_counter
-
-from fastapi import WebSocket, WebSocketDisconnect
-
-from led_control.voice.commands import COMMANDS, dispatch
-from led_control.voice.recognition import create_recognizer
-
-logger = logging.getLogger(__name__)
+from fastapi import HTTPException
+from pydantic import BaseModel, ConfigDict, StrictBool, Field
+from led_control.voice.background import BackgroundVoice
+from led_control.voice.commands import evaluate_command
 
 
-def register_voice(app, controller, recognizer_factory=create_recognizer):
-    session_lock = asyncio.Lock()
+class Toggle(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enabled: StrictBool
+
+
+class CommandTest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=200)
+
+
+class CustomCommand(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    keyword: str = Field(min_length=1, max_length=60)
+    settings: dict
+
+
+class CustomCommands(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    commands: list[CustomCommand] = Field(max_length=50)
+    removed_defaults: list[str] = Field(default_factory=list, max_length=50)
+
+
+def register_voice(app, controller, listener=None):
+    listener = listener or BackgroundVoice(controller)
+    app.state.voice = listener
 
     @app.get("/api/voice")
-    async def voice_info():
-        return {"model": "vosk-model-small-en-us-0.15", "phrases": list(COMMANDS)}
+    async def info():
+        return listener.snapshot()
 
-    @app.websocket("/api/voice/stream")
-    async def voice_stream(socket: WebSocket):
-        # WebSockets bypass the HTTP command-header middleware. Require same origin.
-        expected = f"http://{socket.headers.get('host', '')}"
-        if socket.headers.get("origin") != expected or session_lock.locked():
-            await socket.close(code=1008)
-            return
-        async with session_lock:
-            await socket.accept()
-            try:
-                recognizer = await asyncio.to_thread(recognizer_factory)
-                await socket.send_json({"type": "ready"})
-                while True:
-                    pcm = await socket.receive_bytes()
-                    if not pcm or len(pcm) > 6400 or len(pcm) % 2:
-                        await socket.close(code=1009)
-                        return
-                    started = perf_counter()
-                    final = await asyncio.to_thread(recognizer.AcceptWaveform, pcm)
-                    result = json.loads(
-                        recognizer.Result() if final else recognizer.PartialResult()
-                    )
-                    text = result.get("text" if final else "partial", "")
-                    decode_ms = round((perf_counter() - started) * 1000, 1)
-                    if not final:
-                        await socket.send_json({"type": "partial", "text": text})
-                        continue
-                    await socket.send_json({"type": "transcript", "text": text})
-                    if not text:
-                        continue
-                    try:
-                        state = await dispatch(controller, text)
-                        await socket.send_json(
-                            {
-                                "type": "command",
-                                "text": text,
-                                "matched": state is not None,
-                                "state": state,
-                                "decode_ms": decode_ms,
-                                "dispatch_ms": round(
-                                    (perf_counter() - started) * 1000 - decode_ms, 1
-                                ),
-                            }
-                        )
-                    except Exception:
-                        logger.exception("Voice command failed")
-                        await socket.send_json(
-                            {
-                                "type": "error",
-                                "message": "Command failed. Check the light connection and retry.",
-                            }
-                        )
-                    # Discard decoder context after an utterance; never execute partials.
-                    recognizer.Reset()
-            except WebSocketDisconnect:
-                pass
-            except RuntimeError as error:
-                await socket.send_json({"type": "error", "message": str(error)})
-                await socket.close(code=1011)
-            except Exception:
-                logger.exception("Voice stream failed")
-                await socket.send_json(
-                    {
-                        "type": "error",
-                        "message": "Voice input stopped. Check microphone and voice setup.",
-                    }
-                )
-                await socket.close(code=1011)
+    @app.post("/api/voice/listening")
+    async def listening(request: Toggle):
+        try:
+            if request.enabled:
+                await listener.start()
+            else:
+                await listener.pause()
+            listener.save()
+            return listener.snapshot()
+        except Exception as error:
+            raise HTTPException(503, str(error)) from error
+
+    @app.post("/api/voice/test-mode")
+    async def test_mode(request: Toggle):
+        listener.test_only = request.enabled
+        listener.save()
+        return listener.snapshot()
+
+    @app.post("/api/voice/test")
+    async def command_test(request: CommandTest):
+        decision = evaluate_command(request.text, listener.commands.aliases)
+        return {**decision, "executed": False}
+
+    @app.get("/api/voice/commands")
+    async def custom_commands():
+        return listener.commands.snapshot()
+
+    @app.post("/api/voice/commands")
+    async def save_commands(request: CustomCommands):
+        try:
+            return await listener.update_commands([row.model_dump() for row in request.commands], request.removed_defaults)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        except Exception as error:
+            raise HTTPException(503, "Commands could not be activated: " + str(error)) from error
+
+    return listener

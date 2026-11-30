@@ -14,9 +14,11 @@ from led_control.storage import SettingsStore
 
 from .schemas import PowerRequest, SettingsPatch
 from .voice import register_voice
+from led_control.voice.background import BackgroundVoice
 
 
-def create_app(controller=None):
+def create_app(controller=None, voice=None, *, background_voice=True):
+    production = controller is None
     controller = controller or LightController(
         store=SettingsStore(
             Path(__file__).resolve().parents[2] / "data" / "settings.json"
@@ -25,12 +27,22 @@ def create_app(controller=None):
 
     @asynccontextmanager
     async def lifespan(app):
+        if voice.enabled:
+            await voice.start()
         yield
+        await voice.close()
         await controller.close()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.controller = controller
-    register_voice(app, controller)
+    voice = voice or BackgroundVoice(
+        controller,
+        auto_start=production and background_voice,
+        path=Path(__file__).resolve().parents[2] / "data" / "voice-settings.json"
+        if production and background_voice
+        else None,
+    )
+    register_voice(app, controller, voice)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
     )
@@ -46,7 +58,7 @@ def create_app(controller=None):
 
     @app.get("/api/health")
     async def health():
-        return {"app": "light-bar-controller", "version": 2}
+        return {"app": "light-bar-controller", "version": 3}
 
     @app.post("/api/stop")
     async def stop_server(background: BackgroundTasks):

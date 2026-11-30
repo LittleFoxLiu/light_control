@@ -1,0 +1,154 @@
+{
+  "version": 2,
+  "commands": [
+    {
+      "keyword": "gay light",
+      "settings": {
+        "mode": "chunks",
+        "brightness": 80,
+        "zones": [
+          [
+            250,
+            0,
+            0
+          ],
+          [
+            250,
+            158,
+            0
+          ],
+          [
+            251,
+            255,
+            0
+          ],
+          [
+            30,
+            255,
+            0
+          ],
+          [
+            0,
+            170,
+            255
+          ],
+          [
+            68,
+            0,
+            255
+          ],
+          [
+            187,
+            0,
+            255
+          ]
+        ]
+      }
+    },
+    {
+      "keyword": "evening light",
+      "settings": {
+        "mode": "motion",
+        "power": true,
+        "brightness": 50,
+        "color": [
+          194,
+          61,
+          255
+        ],
+        "second": [
+          0,
+          255,
+          238
+        ],
+        "effect": 7,
+        "speed": 36,
+        "reverse": false
+      }
+    },
+    {
+      "keyword": "green light",
+      "settings": {
+        "mode": "color",
+        "brightness": 50,
+        "color": [
+          0,
+          148,
+          0
+        ]
+      }
+    },
+    {
+      "keyword": "red light",
+      "settings": {
+        "mode": "color",
+        "power": true,
+        "brightness": 50,
+        "color": [
+          255,
+          0,
+          136
+        ]
+      }
+    },
+    {
+      "keyword": "blue light",
+      "settings": {
+        "mode": "color",
+        "power": true,
+        "brightness": 50,
+        "color": [
+          0,
+          118,
+          245
+        ]
+      }
+    },
+    {
+      "keyword": "brightness low",
+      "settings": {
+        "brightness": 15
+      }
+    },
+    {
+      "keyword": "brightness medium",
+      "settings": {
+        "brightness": 35
+      }
+    },
+    {
+      "keyword": "goon time",
+      "settings": {
+        "mode": "motion",
+        "power": true,
+        "brightness": 80,
+        "color": [
+          255,
+          173,
+          102
+        ],
+        "second": [
+          100,
+          137,
+          255
+        ],
+        "effect": 5,
+        "speed": 50,
+        "reverse": false
+      }
+    },
+    {
+      "keyword": "music mode",
+      "settings": {
+        "mode": "music",
+        "music_mode": 0,
+        "gain": 2.5
+      }
+    }
+  ],
+  "removed_defaults": [
+    "motion mode",
+    "color mode",
+    "chunk mode"
+  ]
+}
