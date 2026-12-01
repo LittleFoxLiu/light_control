@@ -15,7 +15,7 @@ from .protocol import (
 )
 from .music import MusicOutput
 from .audio.capture import outputs
-from .palette import upload_palette
+from .palette import gradient_colors, upload_palette
 
 
 class LightController:
@@ -52,6 +52,7 @@ class LightController:
             "music_running": self.music.running,
             "music_level": self.music.last_amplitude,
             "music_bands": list(getattr(self.music, "last_bands", (0.0,) * 6)),
+            "music_output_bands": list(getattr(self.music, "last_output_bands", (0.0,) * 6)),
             "music_raw_level": getattr(self.music, "last_raw", 0.0),
             "music_weighted_level": getattr(self.music, "last_weighted", 0.0),
             "feedback": self.feedback,
@@ -135,6 +136,15 @@ class LightController:
                         self.feedback = await upload_palette(
                             self.client, desired.zones, desired.brightness
                         )
+                    elif desired.mode == "motion" and desired.effect == 7:
+                        # APK SGLS/7 rotates solid blocks. Our Gradient means a
+                        # spatial blend, so upload interpolated colors instead.
+                        await upload_palette(
+                            self.client,
+                            gradient_colors(desired.color, desired.second, desired.reverse),
+                            desired.brightness,
+                        )
+                        self.feedback = "Gradient applied; light replied."
                     else:
                         await self.send(
                             color_command(

@@ -1,4 +1,5 @@
-/* Preview simulator. Effect descriptions follow the APK's LightsView routines.
+/* Preview simulator. Native effects follow the APK's LightsView routines.
+   Gradient is a spatial blend across the same seven zones as its palette upload.
    This is a requested/applied-settings visualization, not physical LED readback. */
 (function(){
   const mod=(n,m)=>((n%m)+m)%m;
@@ -31,7 +32,7 @@
           case 4:{const q=mod((s.reverse?1-x:x)*21+phase*reverse*21,21);c=q<14?mix([0,0,0],a,Math.max(0,1-Math.abs(q-6.5)/6.5)):b;break;}
           case 5:c=mod(Math.floor((s.reverse?1-x:x)*14+phase*reverse*14),3)===0?a:b;break;
           case 6:c=cell===0?a:b;break;
-          case 7:c=mix(a,b,1-Math.abs(p*2-1));break;
+          case 7:{const blend=Math.min(6,Math.floor(x*7))/6;c=mix(a,b,s.reverse?1-blend:blend).map(Math.round);break;}
           case 8:c=mix(a,b,(1-Math.cos(phase*Math.PI*2))/2);break;
           case 9:c=[a,[0,0,0],b,[0,0,0]][mod(Math.floor(phase*4),4)];break;
         }

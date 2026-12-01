@@ -2,7 +2,7 @@
 
 import asyncio
 from .audio.capture import LoopbackCapture
-from .audio.levels import amplitude, LevelSmoother
+from .audio.smoothing import MusicSmoother
 from .audio.equalizer import DEFAULT_WEIGHTS, weighted_level
 from .config import CHAR, RHYTHM_CHAR
 
@@ -19,6 +19,7 @@ class MusicOutput:
         self.last_amplitude = 1
         self.eq_weights = DEFAULT_WEIGHTS
         self.last_bands = (0.0,) * 6
+        self.last_output_bands = (0.0,) * 6
         self.last_raw = self.last_weighted = 0.0
 
     @property
@@ -44,6 +45,7 @@ class MusicOutput:
         self.client, self.mode = client, mode
         self.last_amplitude = 1
         self.last_bands = (0.0,) * 6
+        self.last_output_bands = (0.0,) * 6
         self.last_raw = self.last_weighted = 0.0
         try:
             await asyncio.wait_for(self.client.write_gatt_char(
@@ -60,8 +62,8 @@ class MusicOutput:
 
     async def _stream(self, char):
         response = "write-without-response" not in char.properties
-        smoother = LevelSmoother()
-        last_update = asyncio.get_running_loop().time() - INTERVAL
+        smoother = MusicSmoother()
+        last_update = asyncio.get_running_loop().time()
         try:
             await asyncio.sleep(INTERVAL)
             while self.client.is_connected:
@@ -69,20 +71,28 @@ class MusicOutput:
                 if hasattr(self.source, "spectrum"):
                     self.last_raw, self.last_bands = self.source.spectrum()
                     self.last_weighted = weighted_level(self.last_bands, self.eq_weights)
-                else:  # Compatibility with injected audio sources in console/tests.
+                    bands, weights = self.last_bands, self.eq_weights
+                else:  # Compatibility with injected magnitude-only audio sources.
                     self.last_raw = self.last_weighted = self.source.level()
                     self.last_bands = (0.0,) * 6
-                target = amplitude(self.last_weighted, self.gain)
-                self.last_amplitude = smoother.update(target, started - last_update)
+                    bands, weights = (0, self.last_raw, 0, 0, 0, 0), (1,) * 6
+                # Smooth the weighted bands independently, before combining and
+                # the final 450/300 units-per-second cap and integer quantization.
+                level = smoother.update(
+                    bands, started - last_update, weights=weights, gain=self.gain
+                )
                 last_update = started
                 await asyncio.wait_for(
                     self.client.write_gatt_char(
                         RHYTHM_CHAR,
-                        self.encode(self.mode, self.last_amplitude),
+                        self.encode(self.mode, level),
                         response=response,
                     ),
                     3,
                 )
+                # Publish only after this frame was successfully written to BLE.
+                self.last_amplitude = level
+                self.last_output_bands = tuple(smoother.bands)
                 await asyncio.sleep(
                     max(0, INTERVAL - (asyncio.get_running_loop().time() - started))
                 )

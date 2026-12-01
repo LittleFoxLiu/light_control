@@ -7,7 +7,7 @@ import numpy as np
 from led_control import protocol as c
 from led_control.music import MusicOutput
 from led_control.config import RHYTHM_CHAR
-from led_control.audio.levels import audio_level, amplitude, LevelSmoother
+from led_control.audio.levels import audio_level, amplitude
 
 
 class AudioTests(unittest.TestCase):
@@ -25,33 +25,6 @@ class AudioTests(unittest.TestCase):
             AES.new(c.KEY, AES.MODE_ECB).decrypt(c.rhythm_command(2, 75)).hex(),
             "02024b00000000000000000000000000",
         )
-
-
-class SmoothingTests(unittest.TestCase):
-    def test_rise_and_fall_are_gradual_and_reach_target(self):
-        smoother = LevelSmoother()
-        rising = [smoother.update(100, 0.02) for _ in range(60)]
-        self.assertEqual(rising, sorted(rising))
-        self.assertLessEqual(rising[0] - 1, 6)
-        self.assertLessEqual(max(b - a for a, b in zip(rising, rising[1:])), 6)
-        self.assertEqual(rising[-1], 100)
-        falling = [smoother.update(1, 0.02) for _ in range(100)]
-        self.assertEqual(falling, sorted(falling, reverse=True))
-        self.assertLessEqual(100 - falling[0], 4)
-        self.assertLessEqual(max(a - b for a, b in zip(falling, falling[1:])), 4)
-        self.assertEqual(falling[-1], 1)
-
-    def test_long_bluetooth_pause_does_not_jump_to_target(self):
-        smoother = LevelSmoother()
-        self.assertLessEqual(smoother.update(100, 5), 31)
-
-    def test_smoothing_tracks_time_not_update_count(self):
-        a, b = LevelSmoother(), LevelSmoother()
-        for _ in range(30):
-            a.update(80, 0.02)
-        for _ in range(60):
-            b.update(80, 0.01)
-        self.assertAlmostEqual(a.value, b.value, delta=1.5)
 
 
 class FakeSource:

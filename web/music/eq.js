@@ -6,27 +6,65 @@
  let draft=[...beat],observed='',busy=false;
  const base=()=>applied.eq_weights||beat,baseConfig=()=>({weights:base()}),draftConfig=()=>({weights:draft}),dirty=()=>key(draftConfig())!==key(baseConfig());
  let presets=[],presetAttempted=false,presetBusy=false;
+ let selectedPreset='',pickerItems=[];
+ const picker=el('eq-saved'),listbox=el('eq-preset-options');
+ function closePicker(focus=false){listbox.hidden=true;picker.setAttribute('aria-expanded','false');if(focus)picker.focus();}
+ function selectPreset(id){
+  selectedPreset=id;
+  const item=pickerItems.find(item=>item.id===id);
+  picker.value=id;el('eq-preset-name').textContent=item?.name||'Current settings';
+  listbox.querySelectorAll('[role=option]').forEach(option=>option.setAttribute('aria-selected',String(option.dataset.id===id)));
+  el('eq-delete').disabled=busy||presetBusy||!presets.some(p=>p.id===id);
+ }
  function presetOptions(selected){
   if(selected===undefined)selected=presets.find(p=>key(p.weights)===key(draft))?.id||(key(draft)===key(beat)?'beat':key(draft)===key(flat)?'flat':'');
-  el('eq-saved').replaceChildren(new Option('Current settings',''),new Option('Beat','beat'),new Option('Flat','flat'),...presets.map(p=>new Option(p.name,p.id)));
-  el('eq-saved').value=selected;el('eq-delete').disabled=!presets.some(p=>p.id===selected)||presetBusy;
+  pickerItems=[{id:'',name:'Current settings'},{id:'beat',name:'Beat',weights:beat},{id:'flat',name:'Flat',weights:flat},...presets];
+  listbox.replaceChildren(...pickerItems.map(item=>{
+   const option=document.createElement('button');option.type='button';option.role='option';option.dataset.id=item.id;option.tabIndex=-1;
+   option.textContent=item.name;option.onclick=()=>{if(item.weights)setDraft(item.weights,item.id);else selectPreset(item.id);closePicker(true);};
+   return option;
+  }));
+  selectPreset(selected);
  }
+ function openPicker(last=false){
+  if(busy)return;listbox.hidden=false;picker.setAttribute('aria-expanded','true');
+  const options=[...listbox.querySelectorAll('[role=option]')];
+  (last?options.at(-1):options.find(option=>option.dataset.id===selectedPreset)||options[0])?.focus();
+ }
+ picker.onclick=()=>listbox.hidden?openPicker():closePicker();
+ picker.onkeydown=event=>{if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();openPicker(event.key==='End');if(event.key==='Home')listbox.firstElementChild?.focus();}else if(event.key==='Escape')closePicker();};
+ listbox.onkeydown=event=>{
+  const options=[...listbox.querySelectorAll('[role=option]')],index=options.indexOf(document.activeElement);
+  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closePicker(true);}
+  else if(event.key==='Tab')closePicker(true);
+  else if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
+   event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?options.length-1:(index+(event.key==='ArrowDown'?1:-1)+options.length)%options.length;
+   options[next]?.focus();
+  }else if(event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+   const reordered=[...options.slice(index+1),...options.slice(0,index+1)];
+   reordered.find(option=>option.textContent.toLocaleLowerCase().startsWith(event.key.toLocaleLowerCase()))?.focus();
+  }
+ };
+ document.addEventListener('pointerdown',event=>{if(!event.target.closest('.eq-preset-picker'))closePicker();});
+ picker.addEventListener('focusout',event=>{if(!event.relatedTarget?.closest('.eq-preset-picker'))closePicker();});
+ listbox.addEventListener('focusout',event=>{if(!event.relatedTarget?.closest('.eq-preset-picker'))closePicker();});
+ presetOptions();
  async function loadPresets(){try{const data=await request('/api/music/eq-presets');presets=data.presets;presetOptions();}catch(e){feedback('Saved EQ unavailable.',true);}}
- el('eq-new').onclick=()=>{el('eq-preset-error').textContent='';el('eq-name-row').showModal();};
+ el('eq-new').onclick=()=>{closePicker();el('eq-preset-error').textContent='';el('eq-name-row').showModal();};
  el('eq-preset-cancel').onclick=()=>el('eq-name-row').close();
- el('eq-saved').onchange=()=>{const id=el('eq-saved').value,selected=presets.find(p=>p.id===id);if(id==='beat')setDraft(beat,id);else if(id==='flat')setDraft(flat,id);else if(selected)setDraft(selected.weights,id);};
+
  el('eq-preset-form').onsubmit=async event=>{
   event.preventDefault();
   if(presetBusy)return;presetBusy=true;el('eq-save-new').disabled=true;
   try{const data=await request('/api/music/eq-presets','POST',{name:el('eq-name').value,weights:[...draft]});presets=data.presets;const saved=presets.at(-1);presetOptions(saved.id);el('eq-name-row').close();el('eq-name').value='';feedback('EQ saved.');}
-  catch(e){el('eq-preset-error').textContent=e.message;}finally{presetBusy=false;el('eq-save-new').disabled=false;el('eq-delete').disabled=!presets.some(p=>p.id===el('eq-saved').value);}
+  catch(e){el('eq-preset-error').textContent=e.message;}finally{presetBusy=false;el('eq-save-new').disabled=false;el('eq-delete').disabled=!presets.some(p=>p.id===selectedPreset);}
  };
  el('eq-delete').onclick=async()=>{
-  const id=el('eq-saved').value;if(!id||presetBusy)return;presetBusy=true;el('eq-delete').disabled=true;
+  const id=selectedPreset;if(!id||presetBusy)return;presetBusy=true;el('eq-delete').disabled=true;
   try{const data=await request('/api/music/eq-presets/remove','POST',{id});presets=data.presets;presetOptions();feedback('EQ removed.');}
-  catch(e){feedback(e.message,true);}finally{presetBusy=false;el('eq-delete').disabled=!presets.some(p=>p.id===el('eq-saved').value);}
+  catch(e){feedback(e.message,true);}finally{presetBusy=false;el('eq-delete').disabled=!presets.some(p=>p.id===selectedPreset);}
  };
- const controls=[],meters=[];
+ const controls=[],points=[];
  function feedback(text,error=false){el('eq-status').textContent=text;el('eq-status').classList.toggle('error',error);}
  names.forEach((name,i)=>{
   const row=document.createElement('div');row.className='eq-band';
@@ -36,17 +74,21 @@
   const output=document.createElement('output');output.id=`eq-weight-value-${i}`;output.htmlFor=`eq-weight-${i}`;
   label.append(title,range,output);
   const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='3';slider.step='.05';slider.id=`eq-weight-${i}`;slider.setAttribute('aria-label',`${name} weight`);
-  slider.oninput=()=>{el('eq-saved').value='';el('eq-delete').disabled=true;draft[i]=Number(slider.value);feedback(dirty()?'Preview only.':'');render();};row.append(label,slider);el('eq-bands').append(row);controls.push({slider,output});
-  const meter=document.createElement('div');meter.className='eq-meter';meter.title=`${name}: ${ranges[i]}`;
-  const bars=document.createElement('div');bars.className='eq-meter-bars';const raw=document.createElement('span'),weighted=document.createElement('span');raw.className='eq-input-bar';weighted.className='eq-weighted-bar';bars.append(raw,weighted);
-  const caption=document.createElement('span');caption.className='eq-meter-label';const bandName=document.createElement('strong'),frequency=document.createElement('small');bandName.textContent=['Sub','Bass','Low mid','Mid','Presence','High'][i];frequency.textContent=['20-80','80-250','250-500','500-2k','2-6k','6-24k'][i];caption.append(bandName,frequency);meter.append(bars,caption);el('eq-spectrum').append(meter);meters.push({raw,weighted});
+  slider.oninput=()=>{selectPreset('');draft[i]=Number(slider.value);feedback(dirty()?'Preview only.':'');render();};row.append(label,slider);el('eq-bands').append(row);controls.push({slider,output});
+  const point=document.createElement('button');point.type='button';point.className='eq-graph-point';point.style.left=`${(i+.5)/6*100}%`;point.dataset.value='0%';
+  el('eq-graph-points').append(point);points.push(point);
+  const tick=document.createElement('span'),bandName=document.createElement('strong'),frequency=document.createElement('small');
+  bandName.textContent=name;frequency.textContent=['20-80','80-250','250-500','500-2k','2-6k','6-24k'][i];
+  tick.append(bandName,frequency);el('eq-x-axis').append(tick);
  });
  function render(){
   controls.forEach(({slider,output},i)=>{slider.value=draft[i];slider.style.setProperty('--fill',`${draft[i]/3*100}%`);slider.disabled=busy;output.textContent=`${draft[i].toFixed(2)}x`;});
-  el('eq-new').disabled=busy;
+  picker.disabled=busy;el('eq-new').disabled=busy||presetBusy;el('eq-beat').disabled=busy;el('eq-beat').setAttribute('aria-pressed',String(key(draft)===key(beat)));
+  el('eq-delete').disabled=busy||presetBusy||!presets.some(p=>p.id===selectedPreset);
   el('eq-apply').disabled=busy||sending||!dirty();el('eq-revert').disabled=busy||!dirty();
  }
- function setDraft(values,selected=''){el('eq-saved').value=selected;el('eq-delete').disabled=!presets.some(p=>p.id===selected);draft=[...values];feedback(dirty()?'Preview only.':'');render();}
+ function setDraft(values,selected=''){selectPreset(selected);draft=[...values];feedback(dirty()?'Preview only.':'');render();}
+ el('eq-beat').onclick=()=>setDraft(beat,'beat');
  el('eq-revert').onclick=()=>setDraft(base());
  el('eq-apply').onclick=async()=>{
   if(busy||sending||!dirty())return;
@@ -58,34 +100,43 @@
    observed=key(baseConfig());draft=[...base()];feedback('Saved.');
   }catch(e){feedback(e.message,true);}finally{busy=false;sending=false;window.render();render();}
  };
- const height=value=>value>0?Math.max(0,Math.min(1,(20*Math.log10(value)+60)/60)):0;
- const display=flat.map(()=>({raw:0,weighted:0}));
+ // Categorical frequency bands; connect the six measured values without
+ // inventing additional FFT detail or smoothing away current output changes.
  function curve(values){
-  const y=value=>(180-value*180).toFixed(2);
-  let path=`M 0 ${y(values[0])} L 50 ${y(values[0])}`;
-  for(let i=1;i<values.length;i++){const x=50+i*100,mid=x-50;path+=` C ${mid} ${y(values[i-1])}, ${mid} ${y(values[i])}, ${x} ${y(values[i])}`;}
-  return path+` L 600 ${y(values.at(-1))}`;
+  const y=value=>(240-Math.max(0,Math.min(100,value))*2.4).toFixed(2);
+  return `M 0 ${y(values[0])} `+values.map((value,i)=>`L ${50+i*100} ${y(value)}`).join(' ')+` L 600 ${y(values.at(-1))}`;
+ }
+ function previewBands(){
+  const weighted=flat.map((_,i)=>Math.max(0,Number(liveMusic.bands?.[i])||0)*draft[i]);
+  const magnitude=Math.hypot(...weighted);
+  if(magnitude<.0005)return flat.map(()=>0);
+  const scale=Math.min((Number(liveMusic.settings.gain)||5)*100,100/magnitude);
+  return weighted.map(value=>value*scale);
  }
  let last=0;
  function draw(now){
-  requestAnimationFrame(draw);if(now-last<80)return;last=now;
-  const remote=key(baseConfig());if(remote!==observed&&!busy){const edited=observed!==''&&key(draftConfig())!==observed;observed=remote;if(!edited){draft=[...base()];}render();}
-  if(el('eq-page').hidden)return;
+  requestAnimationFrame(draw);if(now-last<40)return;last=now;
+  const remote=key(baseConfig());if(remote!==observed&&!busy){const edited=observed!==''&&key(draftConfig())!==observed;observed=remote;if(!edited){draft=[...base()];presetOptions();}render();}
+  if(el('eq-page').hidden){closePicker();return;}
   if(!presetAttempted){presetAttempted=true;loadPresets();}
   el('eq-apply').disabled=busy||sending||!dirty();
-  const live=musicPreviewState(),bands=live.active?(liveMusic.bands||flat.map(()=>0)):flat.map(()=>0);
-  meters.forEach(({raw,weighted},i)=>{
-   const value=Number.isFinite(bands[i])?bands[i]:0,rawHeight=height(value),weightedHeight=height(value*draft[i]);
-   raw.style.transform=`scaleY(${rawHeight})`;weighted.style.transform=`scaleY(${weightedHeight})`;
-   const smoothing=live.active?.42:1;display[i].raw+=(rawHeight-display[i].raw)*smoothing;display[i].weighted+=(weightedHeight-display[i].weighted)*smoothing;
-   raw.parentElement.parentElement.title=`${names[i]} (${ranges[i]}) / Input ${value>0?(20*Math.log10(value)).toFixed(1):'-inf'} dBFS / Weight ${draft[i].toFixed(2)}x`;
+  const live=musicPreviewState();
+  const values=flat.map((_,i)=>live.active?Math.max(0,Math.min(100,Number(liveMusic.outputBands?.[i])||0)):0);
+  const path=curve(values),preview=live.active&&dirty();
+  el('eq-output-curve').setAttribute('d',path);
+  el('eq-output-area').setAttribute('d',path+' L 600 240 L 0 240 Z');
+  el('eq-preview-curve').setAttribute('d',curve(preview?previewBands():values));
+  el('eq-preview-curve').toggleAttribute('hidden',!preview);el('eq-preview-legend').hidden=!preview;
+  el('eq-preview-legend').title='Estimated band magnitudes with pending EQ weights, before smoothing.';
+  points.forEach((point,i)=>{
+   const value=values[i];point.style.top=`${100-value}%`;point.dataset.value=`${value.toFixed(1)}%`;
+   point.setAttribute('aria-label',`${names[i]}, ${ranges[i]}: ${value.toFixed(1)}% output magnitude`);
   });
-  const weightedPath=curve(display.map(band=>band.weighted));
-  el('eq-input-curve').setAttribute('d',curve(display.map(band=>band.raw)));
-  el('eq-weighted-curve').setAttribute('d',weightedPath);
-  el('eq-weighted-area').setAttribute('d',weightedPath+' L 600 180 L 0 180 Z');
   document.querySelector('.eq-analyzer').classList.toggle('eq-is-live',live.active);
-  el('eq-live').textContent=live.active?'Live':'Idle';el('eq-live').title=live.active?'Live speaker-output analysis.':'Enable Music mode with the light connected to view live audio.';el('eq-output-value').textContent=`${live.level}%`;el('eq-output').style.width=`${live.level}%`;
+  el('eq-graph-empty').hidden=live.active;
+  el('eq-live').textContent=live.active?'Live':'Idle';
+  el('eq-live').title='Band contributions after EQ, gain and smoothing, used for the last Bluetooth output. Not a reading from the LEDs.';
+  el('eq-output-value').textContent=`${live.level}%`;el('eq-output').style.width=`${live.level}%`;
  }
  render();requestAnimationFrame(draw);
 })();

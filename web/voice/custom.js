@@ -56,6 +56,7 @@
   const kind=el('command-kind').value;
   el('command-power-field').hidden=['on','off','brightness'].includes(kind);
   el('command-colors').hidden=!['color','motion'].includes(kind);el('command-second-field').hidden=kind!=='motion';
+  el('command-speed-field').hidden=el('command-effect').value==='7';
   el('command-motion').hidden=kind!=='motion';el('command-chunks').hidden=kind!=='chunks';el('command-music').hidden=kind!=='music';
   el('command-brightness-field').hidden=['on','off','music'].includes(kind);
   for(const [id,suffix] of [['brightness','%'],['speed','%'],['gain','']])el('command-'+id+'-value').textContent=el('command-'+id).value+suffix;

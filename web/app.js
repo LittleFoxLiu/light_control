@@ -5,7 +5,7 @@ let selected = 'color', zone = 0, connected = false, sending = false, revision =
 let applied = structuredClone(settings), viewApplied = false;
 let liveMusic={settings:structuredClone(settings),running:false,level:0,receivedAt:0};
 function recordMusic(data){
- liveMusic={settings:structuredClone(data.settings),running:data.music_running===true,level:Number(data.music_level)||0,bands:Array.isArray(data.music_bands)?data.music_bands:[0,0,0,0,0,0],raw:Number(data.music_raw_level)||0,weighted:Number(data.music_weighted_level)||0,receivedAt:performance.now()};
+ liveMusic={settings:structuredClone(data.settings),running:data.music_running===true,level:Number(data.music_level)||0,bands:Array.isArray(data.music_bands)?data.music_bands:[0,0,0,0,0,0],outputBands:Array.isArray(data.music_output_bands)?data.music_output_bands:[0,0,0,0,0,0],raw:Number(data.music_raw_level)||0,weighted:Number(data.music_weighted_level)||0,receivedAt:performance.now()};
 }
 function musicPreviewState(preview=liveMusic.settings){
  const active=connected&&liveMusic.running&&liveMusic.settings.power&&liveMusic.settings.mode==='music'&&performance.now()-liveMusic.receivedAt<1200;
@@ -45,6 +45,9 @@ function render(){
 
  const [h,s]=rgbHsv(chosen);currentHue=h;const rad=h*Math.PI/180;$('wheel-thumb').style.left=`${50+Math.cos(rad)*s*48}%`;$('wheel-thumb').style.top=`${50+Math.sin(rad)*s*48}%`;$('wheel-thumb').style.background=value;$('wheel').setAttribute('aria-valuenow',String(Math.round(h)));$('wheel').setAttribute('aria-valuetext',value);
  for(const [id,number,suffix] of [['brightness',settings.brightness,'%'],['speed',settings.speed,'%'],['gain',settings.gain,'×']]){const el=$(id);el.value=number;el.style.setProperty('--fill',`${(number-Number(el.min))/(Number(el.max)-Number(el.min))*100}%`);$(id+'-value').textContent=number+suffix;}
+ $('motion-speed').hidden=settings.effect===7;
+ $('reverse-label').textContent=settings.effect===7?'Reverse colors':'Reverse direction';
+ $('reverse').setAttribute('aria-label',settings.effect===7?'Reverse colors':'Reverse direction');
  $('effect').value=settings.effect;$('music-mode').value=settings.music_mode;$('reverse').setAttribute('aria-checked',String(settings.reverse));$('audio-output').value=settings.output||'';
  document.querySelectorAll('[data-color]').forEach(b=>b.classList.toggle('active',b.dataset.color.toLowerCase()===value));
  $('zone-label').textContent=`Chunk ${zone+1} of ${settings.zones.length}`;$('remove-zone').disabled=settings.zones.length<=2;$('add-zone').disabled=settings.zones.length>=7;

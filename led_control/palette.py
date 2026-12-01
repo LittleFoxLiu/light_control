@@ -7,6 +7,17 @@ from .protocol import encrypt_command
 PALETTE_CHAR = "d44bc439-abfd-45a2-b575-92541612960a"
 
 
+def gradient_colors(first, second, reverse=False):
+    """Seven supported palette zones, including both chosen endpoint colors."""
+    if any(len(rgb) != 3 or any(type(v) is not int or not 0 <= v <= 255 for v in rgb)
+           for rgb in (first, second)):
+        raise ValueError("Gradient colors need three RGB values in 0..255.")
+    # Integer rounding matches Math.round in the website's seven-zone preview.
+    colors = tuple(tuple((a * (6 - step) + b * step + 3) // 6
+                         for a, b in zip(first, second)) for step in range(7))
+    return colors[::-1] if reverse else colors
+
+
 def palette_packets(colors, brightness=100):
     if not 2 <= len(colors) <= 7:
         raise ValueError("Choose 2 to 7 chunks.")
