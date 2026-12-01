@@ -47,7 +47,7 @@
 </section>
 <section id="eq-page" class="eq-page" aria-labelledby="eq-tab" hidden>
 <div class="eq-editor"><div class="eq-heading"><h2>Music EQ</h2><div class="eq-presets" role="group" aria-label="EQ presets"><button id="eq-beat" aria-label="Beat emphasis" aria-pressed="true">Beat</button><button id="eq-flat" aria-label="Flat weights" aria-pressed="false">Flat</button></div></div>
-<div id="eq-bands" class="eq-band-controls"></div>
+<label class="eq-enable"><span>Enable EQ</span><input id="eq-enabled" type="checkbox" role="switch" aria-label="Enable music EQ"></label><div id="eq-bands" class="eq-band-controls"></div>
 <div class="eq-footer"><p id="eq-status" role="status" aria-live="polite"></p><div class="eq-apply-row"><button id="eq-revert" disabled>Revert</button><button id="eq-apply" disabled>Change settings</button></div></div></div>
 <div class="eq-analyzer"><div class="eq-heading"><h2>Audio response</h2><span id="eq-live" class="command-count">Idle</span></div>
 <div class="eq-response"><div class="eq-response-top"><span>Light response</span><output id="eq-output-value">0%</output></div><div class="eq-response-track"><span id="eq-output"></span></div></div>

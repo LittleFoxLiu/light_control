@@ -1,7 +1,6 @@
 """FFT calibration, frequency isolation, weighting and live music integration."""
 
 import asyncio
-from dataclasses import replace
 import tempfile
 from pathlib import Path
 import unittest
@@ -64,9 +63,9 @@ class FFTTests(unittest.TestCase):
                 LightSettings(eq_weights=weights)
         with tempfile.TemporaryDirectory() as folder:
             store = SettingsStore(Path(folder)/'settings.json')
-            expected = LightSettings(power=True, eq_weights=[0,.5,1,1.5,2,3])
+            expected = LightSettings(power=True, eq_enabled=True, eq_weights=[0,.5,1,1.5,2,3])
             store.save(expected)
-            self.assertEqual(store.load(), replace(expected, power=False))
+            self.assertEqual(store.load(), expected)
 
 
 class MusicEQTests(unittest.IsolatedAsyncioTestCase):
@@ -78,6 +77,7 @@ class MusicEQTests(unittest.IsolatedAsyncioTestCase):
             async def close(self): self.closed=True
         client=FakeClient()
         music=MusicOutput(rhythm_command, encrypt_command(bytes([5])+b'STOPR'), Source)
+        music.eq_enabled=True
         music.eq_weights=(0,)*6
         await music.start(client)
         source=music.source
@@ -88,6 +88,10 @@ class MusicEQTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.sleep(.18)
         self.assertGreater(music.last_amplitude, 10)
         self.assertAlmostEqual(music.last_weighted, .2)
+        music.eq_enabled=False
+        await asyncio.sleep(.06)
+        self.assertAlmostEqual(music.last_weighted,.1)
+        self.assertEqual(music.eq_weights,(0,2,0,0,0,0))
         self.assertEqual(source.starts, 1)
         self.assertIs(music.source, source)
         await music.stop()
@@ -101,9 +105,11 @@ class EqApiTests(unittest.TestCase):
         music.stop=AsyncMock()
         controller=LightController(connector, music)
         with TestClient(create_app(controller)) as client:
-            response=client.patch('/api/settings',json={'eq_weights':[0,1,2,3,1,0]},headers={'X-Light-Control':'1'})
+            response=client.patch('/api/settings',json={'eq_weights':[0,1,2,3,1,0], 'eq_enabled':True},headers={'X-Light-Control':'1'})
             self.assertEqual(response.status_code,200,response.text)
             self.assertEqual(response.json()['settings']['eq_weights'],[0,1,2,3,1,0])
+            self.assertTrue(response.json()['settings']['eq_enabled'])
+            self.assertTrue(music.eq_enabled)
             connector.assert_not_awaited()
             music.stop.assert_not_awaited()
             for weights in ([1]*5,[True]*6,[4]*6,[-1]*6):

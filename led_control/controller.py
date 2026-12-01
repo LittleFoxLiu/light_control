@@ -57,6 +57,17 @@ class LightController:
             "feedback": self.feedback,
         }
 
+    async def restore_saved_state(self):
+        """Trust persisted power; resume its scene/stream without toggling power."""
+        if not self.settings.power:
+            return self.snapshot()
+        try:
+            return await self.apply({})
+        except Exception as error:
+            # Failed reconnection must not overwrite the last saved power/profile.
+            self.feedback = "Saved state loaded; reconnect to resume: " + str(error)
+            return self.snapshot()
+
     async def ensure_connected(self):
         if not self.client or not self.client.is_connected:
             await self.music.stop()
@@ -89,9 +100,10 @@ class LightController:
             if desired.output != before.output and desired.output is not None:
                 if desired.output not in {item[0] for item in self.output_provider()}:
                     raise ValueError("That audio output is no longer available.")
-            if set(changes) == {"eq_weights"}:
+            if changes and set(changes) <= {"eq_weights", "eq_enabled"}:
                 if self.store:
                     self.store.save(desired)
+                self.music.eq_enabled = desired.eq_enabled
                 self.music.eq_weights = desired.eq_weights
                 self.settings = desired
                 self.feedback = "Music EQ saved."
@@ -112,6 +124,7 @@ class LightController:
                         or desired.output != before.output
                     )
                     self.music.gain = desired.gain
+                    self.music.eq_enabled = desired.eq_enabled
                     self.music.eq_weights = desired.eq_weights
                     if restart:
                         await self.music.stop()

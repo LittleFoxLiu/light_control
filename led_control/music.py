@@ -18,6 +18,7 @@ class MusicOutput:
         self.mode, self.gain = 0, 5.0
         self.last_amplitude = 1
         self.eq_weights = DEFAULT_WEIGHTS
+        self.eq_enabled = False
         self.last_bands = (0.0,) * 6
         self.last_raw = self.last_weighted = 0.0
 
@@ -68,7 +69,7 @@ class MusicOutput:
                 started = asyncio.get_running_loop().time()
                 if hasattr(self.source, "spectrum"):
                     self.last_raw, self.last_bands = self.source.spectrum()
-                    self.last_weighted = weighted_level(self.last_bands, self.eq_weights)
+                    self.last_weighted = weighted_level(self.last_bands, self.eq_weights) if self.eq_enabled else self.last_raw
                 else:  # Compatibility with injected audio sources in console/tests.
                     self.last_raw = self.last_weighted = self.source.level()
                     self.last_bands = (0.0,) * 6

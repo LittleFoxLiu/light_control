@@ -21,3 +21,7 @@ The website simulates non-music selected settings locally, independently of phys
 ## Music EQ
 
 Music EQ adjusts the light signal only, using six FFT frequency bands. Default weights emphasize bass and reduce midrange; do not describe frequency weighting as true vocal/instrument separation. EQ edits preview locally and apply only through Change settings, preserving pending edits on other tabs. Keep live input/weighted meters and the light-output meter clear about draft versus applied values.
+
+## Startup and EQ state
+
+Persist and restore the full light profile including on/off power; never force a loaded profile to off. Startup resumes a saved-on scene/music stream in the background without a redundant power toggle. Saved-off startup stays idle. Failed restoration must retain the saved profile. Music EQ has an explicit persisted enable switch; bypass uses raw playback RMS without discarding weights.

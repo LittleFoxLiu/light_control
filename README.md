@@ -102,7 +102,7 @@ The shortcut installer now creates both the Desktop shortcut and a per-user Star
 
 Turn on/off sends only the immediate power action. It does not apply any unfinished color, brightness, effect, chunk, or music edits. Change settings sends only those non-power settings. Turning on restores the controller's last applied profile, including its effect/colors, brightness, speed/direction, chunks, and music mode/gain/output when applicable.
 
-The controller atomically saves successful applied profiles in data/settings.json. Turning off preserves the other fields. Restarting the program reloads those fields without automatically powering the light on; the next Turn on restores them. Closing the browser leaves the live background controller and its music stream running as before. Draft browser edits are not saved as applied settings.
+The controller atomically saves successful applied profiles in data/settings.json. Turning off preserves the other fields. Restarting the program loads the stored on/off state and all settings exactly. If saved on, the controller reconnects and resumes the saved scene or music stream without toggling power; if saved off, it remains idle. Reconnection failure preserves the saved state and reports a retry message. Closing the browser leaves the live background controller and its music stream running as before. Draft browser edits are not saved as applied settings.
 
 The power/persistence update was activated in the background controller, and the previously active music profile was restored successfully. 37 automated tests and browser interaction checks passed, including power changes while dirty drafts exist and restoration after a controller restart.
 
@@ -120,7 +120,7 @@ Voice capture runs in the laptop controller and continues with the browser close
 
 ## Start automatically with Windows
 
-Automatic startup is installed for this Windows user. At sign-in, Light bar starts the hidden light controller and microphone voice listener without opening the website. The launcher reuses an existing controller, so opening the desktop shortcut does not create another instance. The light is not automatically powered on; the last saved light profile is used when you turn it on. Voice listening and Test only continue to follow the saved preferences.
+Automatic startup is installed for this Windows user. At sign-in, Light bar starts the hidden light controller and microphone voice listener without opening the website. The launcher reuses an existing controller, so opening the desktop shortcut does not create another instance. The controller uses the saved on/off state at startup and resumes the saved scene if it was on. Voice listening and Test only continue to follow the saved preferences.
 
 Double-click enable_startup.bat to install/update the Startup shortcut, or disable_startup.bat to remove automatic startup without stopping the current session. Re-enable after moving the project. The shortcut is named Light bar background in the current user's Windows Startup folder. The program starts after sign-in, rather than before Windows login. Use the desktop Light bar shortcut whenever you want to open the webpage. Startup failures are logged in logs/launcher.log and logs/web-server.log.
 
@@ -133,3 +133,5 @@ Power-on now prepares the saved scene before sending TURN on. Music capture and 
 ## Music EQ
 
 The Music EQ tab provides six adjustable frequency-band weights and live input/weighted meters. Beat defaults emphasize bass and reduce vocal-range mid frequencies; Flat restores equal weighting. Change settings applies and saves only the EQ, preserving other unfinished light edits. The light's music signal uses FFT band energy, then existing sensitivity and smoothing; speaker playback is unchanged. Frequency EQ does not separate vocals from instruments. See [music EQ](docs/music_eq.md).
+
+Music EQ is optional: enable or bypass it with Enable EQ, then Change settings. Bypass uses unweighted playback RMS and keeps all saved band weights. The EQ switch is remembered with the light profile; profiles without this setting default to bypass.

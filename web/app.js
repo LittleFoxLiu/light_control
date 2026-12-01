@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let settings = {power:false,color:[255,168,87],second:[100,95,255],brightness:80,mode:'color',effect:1,speed:50,reverse:false,music_mode:0,gain:5,output:null,eq_weights:[1.8,1.6,.8,.35,.45,.7],zones:[[255,168,87],[255,93,108],[183,138,244],[100,137,255],[115,212,186]]};
+let settings = {power:false,color:[255,168,87],second:[100,95,255],brightness:80,mode:'color',effect:1,speed:50,reverse:false,music_mode:0,gain:5,output:null,eq_enabled:false,eq_weights:[1.8,1.6,.8,.35,.45,.7],zones:[[255,168,87],[255,93,108],[183,138,244],[100,137,255],[115,212,186]]};
 let selected = 'color', zone = 0, connected = false, sending = false, revision = 0;
 let applied = structuredClone(settings), viewApplied = false;
 let liveMusic={settings:structuredClone(settings),running:false,level:0,receivedAt:0};

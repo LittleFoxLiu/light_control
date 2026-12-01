@@ -1,6 +1,5 @@
 """Remembered profiles and immediate power behavior."""
 
-from dataclasses import replace
 from pathlib import Path
 import tempfile
 import unittest
@@ -14,7 +13,7 @@ from tests.fakes import FakeLight, FakeMusic
 
 
 class StorageTests(unittest.TestCase):
-    def test_profile_round_trip_does_not_power_on_at_startup(self):
+    def test_profile_round_trip_preserves_saved_power(self):
         with tempfile.TemporaryDirectory() as folder:
             store = SettingsStore(Path(folder) / "settings.json")
             expected = LightSettings(
@@ -28,7 +27,7 @@ class StorageTests(unittest.TestCase):
                 gain=9,
             )
             store.save(expected)
-            self.assertEqual(store.load(), replace(expected, power=False))
+            self.assertEqual(store.load(), expected)
             self.assertEqual(list(Path(folder).glob("*.tmp")), [])
 
     def test_missing_or_corrupt_profile_uses_defaults(self):
@@ -74,11 +73,11 @@ class PowerTests(unittest.IsolatedAsyncioTestCase):
             restarted = LightController(
                 AsyncMock(return_value=new_light), FakeMusic(), store=store
             )
-            self.assertFalse(restarted.settings.power)
+            self.assertTrue(restarted.settings.power)
             self.assertEqual(new_light.writes, [])
-            await restarted.set_power(True)
+            await restarted.restore_saved_state()
             self.assertEqual(restarted.settings, expected)
-            self.assertEqual(new_light.writes[-1][1], light.writes[-1][1])
+            self.assertEqual(new_light.writes[-1][1], light.writes[-2][1])
             await restarted.close()
 
     async def test_music_resumes_with_saved_mode_and_gain(self):
@@ -125,6 +124,36 @@ class PowerTests(unittest.IsolatedAsyncioTestCase):
                 await controller.set_power(True)
         self.assertFalse(controller.settings.power)
         self.assertNotIn(power_command(True), [w[1] for w in light.writes])
+
+    async def test_stored_music_resumes_without_toggling_power(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = SettingsStore(Path(folder)/"settings.json")
+            expected = LightSettings(power=True, mode="music", music_mode=2, gain=8, eq_enabled=True)
+            store.save(expected)
+            light, music = FakeLight(), FakeMusic()
+            controller = LightController(AsyncMock(return_value=light), music, store=store)
+            await controller.restore_saved_state()
+            self.assertEqual(controller.settings, expected)
+            self.assertTrue(music.running)
+            self.assertEqual((music.mode, music.gain, music.eq_enabled), (2, 8, True))
+            self.assertNotIn(power_command(True), [w[1] for w in light.writes])
+            self.assertEqual(store.load(), expected)
+            await controller.close()
+
+    async def test_off_startup_is_idle_and_failed_restore_preserves_saved_on(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = SettingsStore(Path(folder)/"settings.json")
+            connector = AsyncMock(side_effect=RuntimeError("Unavailable"))
+            controller = LightController(connector, FakeMusic(), store=store)
+            await controller.restore_saved_state()
+            connector.assert_not_awaited()
+            expected = LightSettings(power=True, mode="motion", effect=4)
+            store.save(expected)
+            controller = LightController(connector, FakeMusic(), store=store)
+            result = await controller.restore_saved_state()
+            self.assertTrue(result["settings"]["power"])
+            self.assertIn("reconnect", result["feedback"])
+            self.assertEqual(store.load(), expected)
 
     async def test_power_rejects_non_boolean_before_hardware(self):
         connect = AsyncMock()

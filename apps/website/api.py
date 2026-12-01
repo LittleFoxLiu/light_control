@@ -27,11 +27,20 @@ def create_app(controller=None, voice=None, *, background_voice=True):
 
     @asynccontextmanager
     async def lifespan(app):
-        if voice.enabled:
-            await voice.start()
-        yield
-        await voice.close()
-        await controller.close()
+        restore = asyncio.create_task(controller.restore_saved_state()) if production else None
+        try:
+            if voice.enabled:
+                await voice.start()
+            yield
+        finally:
+            if restore:
+                restore.cancel()
+                try:
+                    await restore
+                except asyncio.CancelledError:
+                    pass
+            await voice.close()
+            await controller.close()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.controller = controller

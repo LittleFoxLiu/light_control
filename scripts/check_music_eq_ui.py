@@ -14,7 +14,7 @@ URL=os.environ.get('LIGHTBAR_TEST_URL','http://127.0.0.1:8765')
 def main():
     with urllib.request.urlopen(URL+'/api/state') as response:
         state=json.load(response)
-    state['settings'].update(power=True,mode='music',eq_weights=list(DEFAULT_WEIGHTS))
+    state['settings'].update(power=True,mode='music',eq_enabled=True,eq_weights=list(DEFAULT_WEIGHTS))
     state.update(connected=True,music_running=True,music_level=65,music_bands=[.02,.08,.03,.05,.01,.005],music_raw_level=.1,music_weighted_level=weighted_level([.02,.08,.03,.05,.01,.005]),feedback='Ready')
     patches,errors=[],[]
     def api(route):
@@ -22,7 +22,7 @@ def main():
         if route.request.method=='PATCH':
             assert path=='settings'
             patch=route.request.post_data_json
-            assert set(patch)=={'eq_weights'},patch
+            assert set(patch)=={'eq_weights','eq_enabled'},patch
             patches.append(patch)
             state['settings'].update(patch)
         else:
@@ -90,7 +90,17 @@ def main():
         folder.mkdir(exist_ok=True)
         page.wait_for_timeout(500)
         page.screenshot(path=str(folder/'music-eq.png'))
-        assert len(patches)==2 and not errors,(patches,errors)
+        page.get_by_role('switch',name='Enable music EQ',exact=True).uncheck()
+        assert len(patches)==2
+        page.locator('#eq-apply').click()
+        page.wait_for_function("document.querySelector('#eq-status').textContent==='Saved.'")
+        assert not patches[-1]['eq_enabled']
+        assert patches[-1]['eq_weights']==list(DEFAULT_WEIGHTS)
+        page.reload()
+        page.get_by_role('tab',name='Music EQ',exact=True).click()
+        page.wait_for_timeout(150)
+        assert not page.get_by_role('switch',name='Enable music EQ',exact=True).is_checked()
+        assert len(patches)==3 and not errors,(patches,errors)
         browser.close()
     print('EQ drafts, EQ-only Apply, pending light edits, presets, persisted reload, live meters and laptop layouts passed.')
 

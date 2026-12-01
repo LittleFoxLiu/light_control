@@ -24,6 +24,7 @@ class SettingsPatch(BaseModel):
     music_mode: Annotated[StrictInt, Field(ge=0, le=5)] | None = None
     gain: Annotated[float, Field(ge=0.1, le=100, allow_inf_nan=False)] | None = None
     output: str | None = None
+    eq_enabled: StrictBool | None = None
     eq_weights: Annotated[list[Annotated[float, Field(strict=True, ge=0, le=3, allow_inf_nan=False)]], Field(min_length=6, max_length=6)] | None = None
 
 

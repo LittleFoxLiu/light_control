@@ -3,8 +3,8 @@
 (()=>{
  const names=['Sub bass','Bass','Low mids','Mids','Presence','Highs'],ranges=['20-80 Hz','80-250 Hz','250-500 Hz','500 Hz-2 kHz','2-6 kHz','6-24 kHz'];
  const beat=[1.8,1.6,.8,.35,.45,.7],flat=[1,1,1,1,1,1],el=id=>document.getElementById(id),key=value=>JSON.stringify(value);
- let draft=[...beat],observed='',busy=false;
- const base=()=>applied.eq_weights||beat,dirty=()=>key(draft)!==key(base());
+ let draft=[...beat],draftEnabled=false,observed='',busy=false;
+ const base=()=>applied.eq_weights||beat,baseConfig=()=>({weights:base(),enabled:applied.eq_enabled===true}),draftConfig=()=>({weights:draft,enabled:draftEnabled}),dirty=()=>key(draftConfig())!==key(baseConfig());
  const controls=[],meters=[];
  function feedback(text,error=false){el('eq-status').textContent=text;el('eq-status').classList.toggle('error',error);}
  names.forEach((name,i)=>{
@@ -21,20 +21,22 @@
   const caption=document.createElement('span');caption.className='eq-meter-label';const bandName=document.createElement('strong'),frequency=document.createElement('small');bandName.textContent=['Sub','Bass','Low mid','Mid','Presence','High'][i];frequency.textContent=['20-80','80-250','250-500','500-2k','2-6k','6-24k'][i];caption.append(bandName,frequency);meter.append(bars,caption);el('eq-spectrum').append(meter);meters.push({raw,weighted});
  });
  function render(){
+  el('eq-enabled').checked=draftEnabled;el('eq-enabled').disabled=busy;
   controls.forEach(({slider,output},i)=>{slider.value=draft[i];slider.style.setProperty('--fill',`${draft[i]/3*100}%`);slider.disabled=busy;output.textContent=`${draft[i].toFixed(2)}x`;});
   el('eq-beat').setAttribute('aria-pressed',String(key(draft)===key(beat)));el('eq-flat').setAttribute('aria-pressed',String(key(draft)===key(flat)));
   el('eq-beat').disabled=busy;el('eq-flat').disabled=busy;el('eq-apply').disabled=busy||sending||!dirty();el('eq-revert').disabled=busy||!dirty();
  }
  function setDraft(values){draft=[...values];feedback(dirty()?'Preview only.':'');render();}
- el('eq-beat').onclick=()=>setDraft(beat);el('eq-flat').onclick=()=>setDraft(flat);el('eq-revert').onclick=()=>setDraft(base());
+ el('eq-beat').onclick=()=>setDraft(beat);el('eq-flat').onclick=()=>setDraft(flat);el('eq-revert').onclick=()=>{draftEnabled=applied.eq_enabled===true;setDraft(base());};
+ el('eq-enabled').onchange=()=>{draftEnabled=el('eq-enabled').checked;feedback(dirty()?'Preview only.':'');render();};
  el('eq-apply').onclick=async()=>{
   if(busy||sending||!dirty())return;
-  const weights=[...draft],lightDraft=isDirty();busy=true;sending=true;window.render();render();feedback('Saving...');
+  const weights=[...draft],enabled=draftEnabled,lightDraft=isDirty();busy=true;sending=true;window.render();render();feedback('Saving...');
   try{
-   const data=await request('/api/settings','PATCH',{eq_weights:weights});
+   const data=await request('/api/settings','PATCH',{eq_weights:weights,eq_enabled:enabled});
    applied=structuredClone(data.settings);connection(data.connected);recordMusic(data);
-   if(lightDraft)settings.eq_weights=[...data.settings.eq_weights];else settings=structuredClone(applied);
-   observed=key(base());draft=[...base()];feedback('Saved.');
+   if(lightDraft){settings.eq_weights=[...data.settings.eq_weights];settings.eq_enabled=data.settings.eq_enabled;}else settings=structuredClone(applied);
+   observed=key(baseConfig());draft=[...base()];draftEnabled=applied.eq_enabled===true;feedback('Saved.');
   }catch(e){feedback(e.message,true);}finally{busy=false;sending=false;window.render();render();}
  };
  const height=value=>value>0?Math.max(0,Math.min(1,(20*Math.log10(value)+60)/60)):0;
@@ -48,12 +50,12 @@
  let last=0;
  function draw(now){
   requestAnimationFrame(draw);if(now-last<80)return;last=now;
-  const remote=key(base());if(remote!==observed&&!busy){const edited=observed!==''&&key(draft)!==observed;observed=remote;if(!edited)draft=[...base()];render();}
+  const remote=key(baseConfig());if(remote!==observed&&!busy){const edited=observed!==''&&key(draftConfig())!==observed;observed=remote;if(!edited){draft=[...base()];draftEnabled=applied.eq_enabled===true;}render();}
   if(el('eq-page').hidden)return;
   el('eq-apply').disabled=busy||sending||!dirty();
   const live=musicPreviewState(),bands=live.active?(liveMusic.bands||flat.map(()=>0)):flat.map(()=>0);
   meters.forEach(({raw,weighted},i)=>{
-   const value=Number.isFinite(bands[i])?bands[i]:0,rawHeight=height(value),weightedHeight=height(value*draft[i]);
+   const value=Number.isFinite(bands[i])?bands[i]:0,rawHeight=height(value),weightedHeight=height(value*(draftEnabled?draft[i]:1));
    raw.style.transform=`scaleY(${rawHeight})`;weighted.style.transform=`scaleY(${weightedHeight})`;
    const smoothing=live.active?.42:1;display[i].raw+=(rawHeight-display[i].raw)*smoothing;display[i].weighted+=(weightedHeight-display[i].weighted)*smoothing;
    raw.parentElement.parentElement.title=`${names[i]} (${ranges[i]}) / Input ${value>0?(20*Math.log10(value)).toFixed(1):'-inf'} dBFS / Weight ${draft[i].toFixed(2)}x`;

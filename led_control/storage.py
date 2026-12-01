@@ -1,6 +1,6 @@
-"""Atomic persistence of the last applied profile; startup never powers the light on."""
+"""Atomic persistence of the last applied profile; including the saved power state."""
 
-from dataclasses import asdict, replace
+from dataclasses import asdict
 import json
 import logging
 import os
@@ -16,10 +16,10 @@ class SettingsStore:
     def load(self):
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
-            if data.get("version") != 1:
+            if not isinstance(data, dict) or data.get("version") != 1:
                 raise ValueError("Unsupported saved-settings version.")
             settings = LightSettings(**data["settings"])
-            return replace(settings, power=False)
+            return settings
         except FileNotFoundError:
             return LightSettings()
         except (OSError, ValueError, TypeError, KeyError) as error:
