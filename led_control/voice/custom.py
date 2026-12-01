@@ -12,6 +12,8 @@ DEFAULT_PATH = Path(__file__).resolve().parents[2] / "data/voice-commands.json"
 
 
 def validate_settings(settings):
+    if isinstance(settings, dict):
+        settings = {key: value for key, value in settings.items() if key != "eq_enabled"}
     allowed = set(asdict(LightSettings())) - {"output"}
     if not isinstance(settings, dict) or not settings or set(settings) - allowed:
         raise ValueError("Choose valid light settings.")

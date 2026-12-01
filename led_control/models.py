@@ -26,11 +26,10 @@ class LightSettings:
     gain: float = 5.0
     output: str | None = None
     eq_weights: tuple[float, ...] = DEFAULT_WEIGHTS
-    eq_enabled: bool = False
 
     def __post_init__(self):
         object.__setattr__(self, "eq_weights", validate_weights(self.eq_weights))
-        for key in ("power", "reverse", "eq_enabled"):
+        for key in ("power", "reverse"):
             if type(getattr(self, key)) is not bool:
                 raise ValueError(f"{key} must be true or false.")
         for key, maximum in (

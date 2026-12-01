@@ -14,6 +14,7 @@ from led_control.storage import SettingsStore
 
 from .schemas import PowerRequest, SettingsPatch
 from .voice import register_voice
+from .eq_presets import register_eq_presets
 from led_control.voice.background import BackgroundVoice
 
 
@@ -52,6 +53,7 @@ def create_app(controller=None, voice=None, *, background_voice=True):
         else None,
     )
     register_voice(app, controller, voice)
+    register_eq_presets(app, Path(__file__).resolve().parents[2] / "data/eq-presets.json" if production else None)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
     )

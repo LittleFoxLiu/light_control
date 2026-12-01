@@ -100,10 +100,9 @@ class LightController:
             if desired.output != before.output and desired.output is not None:
                 if desired.output not in {item[0] for item in self.output_provider()}:
                     raise ValueError("That audio output is no longer available.")
-            if changes and set(changes) <= {"eq_weights", "eq_enabled"}:
+            if changes and set(changes) <= {"eq_weights"}:
                 if self.store:
                     self.store.save(desired)
-                self.music.eq_enabled = desired.eq_enabled
                 self.music.eq_weights = desired.eq_weights
                 self.settings = desired
                 self.feedback = "Music EQ saved."
@@ -124,7 +123,6 @@ class LightController:
                         or desired.output != before.output
                     )
                     self.music.gain = desired.gain
-                    self.music.eq_enabled = desired.eq_enabled
                     self.music.eq_weights = desired.eq_weights
                     if restart:
                         await self.music.stop()

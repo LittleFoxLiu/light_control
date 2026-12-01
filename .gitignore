@@ -5,5 +5,7 @@ logs/
 references/
 .ruff_cache/
 artifacts/
-Light Bar.lnkdata/
+Light Bar.lnk
+data/
 docs/
+debug.log

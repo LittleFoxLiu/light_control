@@ -66,8 +66,6 @@ class DependencyTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         forbidden = ("apps", "fastapi", "uvicorn", "pydantic")
         for file in (root / "led_control").rglob("*.py"):
-            if file.name == "__main__.py":
-                continue  # Documented old console-entry shim.
             for node in ast.walk(ast.parse(file.read_text(encoding="utf-8-sig"))):
                 names = (
                     [alias.name for alias in node.names]

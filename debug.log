@@ -1,2 +1,0 @@
-[1129/134814.550:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: 管道正關閉中。 (0xE8)
-[1129/134946.520:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: 管道正關閉中。 (0xE8)

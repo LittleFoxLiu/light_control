@@ -18,7 +18,9 @@ class SettingsStore:
             data = json.loads(self.path.read_text(encoding="utf-8"))
             if not isinstance(data, dict) or data.get("version") != 1:
                 raise ValueError("Unsupported saved-settings version.")
-            settings = LightSettings(**data["settings"])
+            profile = dict(data["settings"])
+            profile.pop("eq_enabled", None)  # Retired switch; retain all stored band weights.
+            settings = LightSettings(**profile)
             return settings
         except FileNotFoundError:
             return LightSettings()

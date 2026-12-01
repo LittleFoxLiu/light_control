@@ -7,7 +7,7 @@ Keep the PC website concise and focused on controlling the light.
 - Use short functional labels and brief status messages.
 - Do not add slogans, repeated explanations, long instructions, or implementation details to the interface.
 - Keep test/demo panels compact. Show only the controls, current result, and essential feedback; place supported-command lists or advanced details behind collapsed sections.
-- Put setup, training, technical explanations, and troubleshooting guidance in docs/ instead of repeating them on the page. Tooltips may provide optional context.
+- Keep technical explanations out of the interface. Do not recreate explanatory documents or console/debug apps unless requested; this project is the background website application. Tooltips may provide optional context.
 - Keep all tabs visually consistent with the shared two-panel layout, cream/sage colors, typography, form controls, and button styles. Show all voice commands in one alphabetical list without built-in/custom groups or labels; all commands, including built-ins, can be removed. Custom voice commands store user-selected light settings, including exact colors, motion and chunks.
 - Preserve the compact PC layout. Check common laptop viewports when adding controls so the main interface does not require scrolling or clip controls.
 - Simplifying text must preserve accessible labels, keyboard operation, errors, and existing behavior.
@@ -24,4 +24,10 @@ Music EQ adjusts the light signal only, using six FFT frequency bands. Default w
 
 ## Startup and EQ state
 
-Persist and restore the full light profile including on/off power; never force a loaded profile to off. Startup resumes a saved-on scene/music stream in the background without a redundant power toggle. Saved-off startup stays idle. Failed restoration must retain the saved profile. Music EQ has an explicit persisted enable switch; bypass uses raw playback RMS without discarding weights.
+Persist and restore the full light profile including on/off power; never force a loaded profile to off. Startup resumes a saved-on scene/music stream in the background without a redundant power toggle. Saved-off startup stays idle. Failed restoration must retain the saved profile. Music EQ has no enable/disable switch. Music uses the selected band weights; Flat sets equal weights. Present Beat, Flat and saved presets in one styled selector, with New EQ opening a matching compact naming dialog.
+
+Music capture compensates the selected endpoint's actual dB attenuation relative to its reported maximum before RMS/FFT. Use 10^((max_dB-current_dB)/20), never inverse slider percentage. Never alter system volume for compensation. Mute/zero is silent, gain is bounded, and driver-specific loopback placement must not be presented as universally calibrated.
+
+## Production layout
+
+The website and background controller are the only supported application. No console/demo mode or standalone interactive diagnostics. Setup installs voice dependencies/model and registers automatic per-user Windows sign-in startup. Keep saved profiles, voice model data and original reference inputs. Automated regression tests are development tools and may remain.

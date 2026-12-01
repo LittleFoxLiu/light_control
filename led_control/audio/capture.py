@@ -11,6 +11,7 @@ import time
 
 from .levels import audio_level
 from .equalizer import BandAnalyzer
+from .volume import SpeakerVolume, normalize_playback
 
 
 def outputs():
@@ -50,12 +51,14 @@ def _capture_worker(device_id, shared, ready, stop, errors):
         if speaker.channels < 2:
             raise RuntimeError("Select a stereo playback output for Windows loopback.")
         analyzer = BandAnalyzer()
-        with source.recorder(
+        with SpeakerVolume(speaker.id) as volume, source.recorder(
             samplerate=48000, channels=None, blocksize=2048
         ) as recorder:
             ready.set()
             while not stop.is_set():
                 data = recorder.record(numframes=960)
+                level_db, maximum_db, muted, silent = volume.read()
+                data = normalize_playback(data, level_db, maximum_db, muted=muted, silent=silent)
                 bands = analyzer.update(data)
                 with shared.get_lock():
                     shared[:] = [audio_level(data), time.monotonic(), *bands]

@@ -128,14 +128,14 @@ class PowerTests(unittest.IsolatedAsyncioTestCase):
     async def test_stored_music_resumes_without_toggling_power(self):
         with tempfile.TemporaryDirectory() as folder:
             store = SettingsStore(Path(folder)/"settings.json")
-            expected = LightSettings(power=True, mode="music", music_mode=2, gain=8, eq_enabled=True)
+            expected = LightSettings(power=True, mode="music", music_mode=2, gain=8)
             store.save(expected)
             light, music = FakeLight(), FakeMusic()
             controller = LightController(AsyncMock(return_value=light), music, store=store)
             await controller.restore_saved_state()
             self.assertEqual(controller.settings, expected)
             self.assertTrue(music.running)
-            self.assertEqual((music.mode, music.gain, music.eq_enabled), (2, 8, True))
+            self.assertEqual((music.mode, music.gain), (2, 8))
             self.assertNotIn(power_command(True), [w[1] for w in light.writes])
             self.assertEqual(store.load(), expected)
             await controller.close()
