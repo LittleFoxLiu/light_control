@@ -1,5 +1,7 @@
 """Named EQ preset management. Saving/removing presets never controls the light."""
 
+from led_control.audio.bands import BAND_COUNT
+
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from led_control.audio.presets import EQPresets
@@ -8,7 +10,7 @@ from led_control.audio.presets import EQPresets
 class NewEQ(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(min_length=1, max_length=40)
-    weights: list = Field(min_length=6, max_length=6)
+    weights: list = Field(min_length=BAND_COUNT, max_length=BAND_COUNT)
 
 
 class RemoveEQ(BaseModel):

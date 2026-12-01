@@ -24,12 +24,12 @@ class FFTTests(unittest.TestCase):
         return amplitude*np.sin(2*np.pi*frequency*np.arange(4096)/48000)
 
     def test_each_tone_lands_in_its_band_with_correct_rms(self):
-        for index, frequency in enumerate([46.875, 140.625, 375, 1007.8125, 3000, 9996.09375]):
+        for index, frequency in enumerate([46.875, 140.625, 375, 1007.8125, 3000, 5003.90625, 9996.09375]):
             with self.subTest(frequency=frequency):
                 bands = BandAnalyzer().update(self.tone(frequency))
                 self.assertEqual(int(np.argmax(bands)), index)
                 self.assertAlmostEqual(bands[index], .2/np.sqrt(2), places=5)
-                self.assertAlmostEqual(weighted_level(bands, [1]*6), .2/np.sqrt(2), places=5)
+                self.assertAlmostEqual(weighted_level(bands, [1]*7), .2/np.sqrt(2), places=5)
 
     def test_stereo_opposite_phase_does_not_cancel(self):
         tone = self.tone(140.625)
@@ -47,7 +47,7 @@ class FFTTests(unittest.TestCase):
         audio = self.tone(140.625, .1)+self.tone(1007.8125, .1)
         bands = BandAnalyzer().update(audio)
         self.assertAlmostEqual(weighted_level(bands), np.sqrt((.1/np.sqrt(2)*1.6)**2+(.1/np.sqrt(2)*.35)**2), places=5)
-        self.assertEqual(weighted_level(bands, [0]*6), 0)
+        self.assertEqual(weighted_level(bands, [0]*7), 0)
         self.assertEqual(weighted_level(BandAnalyzer().update(np.zeros((960, 2)))), 0)
 
     def test_rolling_blocks_match_one_full_window(self):
@@ -58,12 +58,12 @@ class FFTTests(unittest.TestCase):
         np.testing.assert_allclose(result, BandAnalyzer().update(audio), atol=1e-12)
 
     def test_weights_validation_and_profile_persistence(self):
-        for weights in ([1]*5, [True]*6, [float('nan')]*6, [-1]*6, [4]*6):
+        for weights in ([1]*5, [True]*7, [float('nan')]*7, [-1]*7, [4]*7):
             with self.assertRaises(ValueError):
                 LightSettings(eq_weights=weights)
         with tempfile.TemporaryDirectory() as folder:
             store = SettingsStore(Path(folder)/'settings.json')
-            expected = LightSettings(power=True, eq_weights=[0,.5,1,1.5,2,3])
+            expected = LightSettings(power=True, eq_weights=[0,.5,1,1.5,2,2,3])
             store.save(expected)
             self.assertEqual(store.load(), expected)
 
@@ -72,7 +72,7 @@ class FFTTests(unittest.TestCase):
         from dataclasses import asdict
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)/'settings.json'
-            expected = LightSettings(power=True, eq_weights=[1,2,1,.3,.4,.5])
+            expected = LightSettings(power=True, eq_weights=[1,2,1,.3,.4,.4,.5])
             profile = asdict(expected)
             profile['eq_enabled'] = False
             path.write_text(json.dumps({'version':1,'settings':profile}))
@@ -84,24 +84,24 @@ class MusicEQTests(unittest.IsolatedAsyncioTestCase):
         class Source:
             def __init__(self, device): self.starts=0; self.closed=False
             async def start(self): self.starts+=1
-            def spectrum(self): return .1, (0,.1,0,0,0,0)
+            def spectrum(self): return .1, (0,.1,0,0,0,0,0)
             async def close(self): self.closed=True
         client=FakeClient()
         music=MusicOutput(rhythm_command, encrypt_command(bytes([5])+b'STOPR'), Source)
-        music.eq_weights=(0,)*6
+        music.eq_weights=(0,)*7
         await music.start(client)
         source=music.source
         await asyncio.sleep(.10)
         first=[decode_command(w[2])[2] for w in client.writes if w[1]==RHYTHM_CHAR]
         self.assertTrue(all(value==1 for value in first))
-        music.eq_weights=(0,2,0,0,0,0)
+        music.eq_weights=(0,2,0,0,0,0,0)
         await asyncio.sleep(.18)
         self.assertGreater(music.last_amplitude, 10)
         self.assertAlmostEqual(music.last_weighted, .2)
-        music.eq_weights=(1,)*6
+        music.eq_weights=(1,)*7
         await asyncio.sleep(.06)
         self.assertAlmostEqual(music.last_weighted,.1)
-        self.assertEqual(music.eq_weights,(1,)*6)
+        self.assertEqual(music.eq_weights,(1,)*7)
         self.assertEqual(source.starts, 1)
         self.assertIs(music.source, source)
         await music.stop()
@@ -115,11 +115,11 @@ class EqApiTests(unittest.TestCase):
         music.stop=AsyncMock()
         controller=LightController(connector, music)
         with TestClient(create_app(controller)) as client:
-            response=client.patch('/api/settings',json={'eq_weights':[0,1,2,3,1,0]},headers={'X-Light-Control':'1'})
+            response=client.patch('/api/settings',json={'eq_weights':[0,1,2,3,1,1,0]},headers={'X-Light-Control':'1'})
             self.assertEqual(response.status_code,200,response.text)
-            self.assertEqual(response.json()['settings']['eq_weights'],[0,1,2,3,1,0])
+            self.assertEqual(response.json()['settings']['eq_weights'],[0,1,2,3,1,1,0])
             connector.assert_not_awaited()
             music.stop.assert_not_awaited()
-            for weights in ([1]*5,[True]*6,[4]*6,[-1]*6):
+            for weights in ([1]*5,[True]*7,[4]*7,[-1]*7):
                 bad=client.patch('/api/settings',json={'eq_weights':weights},headers={'X-Light-Control':'1'})
                 self.assertEqual(bad.status_code,422,bad.text)

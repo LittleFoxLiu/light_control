@@ -2,15 +2,14 @@
 
 import math
 
-BAND_EDGES = (20, 80, 250, 500, 2000, 6000, 24000)
-BAND_NAMES = ("Sub bass", "Bass", "Low mids", "Mids", "Presence", "Highs")
-DEFAULT_WEIGHTS = (1.8, 1.6, 0.8, 0.35, 0.45, 0.7)
-FLAT_WEIGHTS = (1.0,) * 6
+from .bands import BAND_COUNT, BAND_EDGES, BAND_NAMES as BAND_NAMES, DEFAULT_WEIGHTS
+
+FLAT_WEIGHTS = (1.0,) * BAND_COUNT
 
 
 def validate_weights(weights):
-    if not isinstance(weights, (list, tuple)) or len(weights) != 6:
-        raise ValueError("Choose six music EQ weights.")
+    if not isinstance(weights, (list, tuple)) or len(weights) != BAND_COUNT:
+        raise ValueError("Choose seven music EQ weights.")
     if any(type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 3 for value in weights):
         raise ValueError("Music EQ weights must be numbers in 0..3.")
     return tuple(float(value) for value in weights)
@@ -18,14 +17,14 @@ def validate_weights(weights):
 
 def weighted_level(bands, weights=DEFAULT_WEIGHTS):
     """Weighted amplitude/RMS: gains multiply amplitude, energies add in quadrature."""
-    if len(bands) != 6:
-        raise ValueError("Expected six audio bands.")
+    if len(bands) != BAND_COUNT:
+        raise ValueError("Expected seven audio bands.")
     weights = validate_weights(weights)
     return math.sqrt(sum((max(0.0, level) * weight) ** 2 for level, weight in zip(bands, weights)))
 
 
 class BandAnalyzer:
-    """4096-sample Hann analysis, updated every capture block, without phase cancellation."""
+    """Configurable Hann-window FFT, updated every capture block, without phase cancellation."""
 
     def __init__(self, sample_rate=48000, size=4096):
         import numpy as np
@@ -34,7 +33,7 @@ class BandAnalyzer:
         self.window = np.hanning(size)
         self.normalization = size * float(np.sum(self.window ** 2))
         frequencies = np.fft.rfftfreq(size, 1 / sample_rate)
-        self.masks = [(frequencies >= lo) & ((frequencies < hi) if i < 5 else (frequencies <= hi)) for i, (lo, hi) in enumerate(zip(BAND_EDGES, BAND_EDGES[1:]))]
+        self.masks = [(frequencies >= lo) & ((frequencies < hi) if i < BAND_COUNT-1 else (frequencies <= hi)) for i, (lo, hi) in enumerate(zip(BAND_EDGES, BAND_EDGES[1:]))]
 
     def update(self, samples):
         np = self.np
@@ -44,7 +43,7 @@ class BandAnalyzer:
         if data.ndim != 2:
             raise ValueError("Audio must contain samples and channels.")
         if not data.size:
-            return (0.0,) * 6
+            return (0.0,) * BAND_COUNT
         data = np.nan_to_num(data, nan=0.0, posinf=0.0, neginf=0.0)
         if self.history is None or self.history.shape[1] != data.shape[1]:
             self.history = np.zeros((self.size, data.shape[1]))

@@ -1,11 +1,14 @@
 'use strict';
+const MUSIC_BANDS=JSON.parse(document.getElementById('music-band-config').textContent);
+const MUSIC_BAND_COUNT=MUSIC_BANDS.count;
+document.documentElement.style.setProperty('--music-band-count',String(MUSIC_BAND_COUNT));
 const $ = id => document.getElementById(id);
-let settings = {power:false,color:[255,168,87],second:[100,95,255],brightness:80,mode:'color',effect:1,speed:50,reverse:false,music_mode:0,gain:5,output:null,eq_weights:[1.8,1.6,.8,.35,.45,.7],zones:[[255,168,87],[255,93,108],[183,138,244],[100,137,255],[115,212,186]]};
+let settings = {power:false,color:[255,168,87],second:[100,95,255],brightness:80,mode:'color',effect:1,speed:50,reverse:false,music_mode:0,gain:5,output:null,eq_weights:[...MUSIC_BANDS.defaultWeights],zones:[[255,168,87],[255,93,108],[183,138,244],[100,137,255],[115,212,186]]};
 let selected = 'color', zone = 0, connected = false, sending = false, revision = 0;
 let applied = structuredClone(settings), viewApplied = false;
 let liveMusic={settings:structuredClone(settings),running:false,level:0,receivedAt:0};
 function recordMusic(data){
- liveMusic={settings:structuredClone(data.settings),running:data.music_running===true,level:Number(data.music_level)||0,bands:Array.isArray(data.music_bands)?data.music_bands:[0,0,0,0,0,0],outputBands:Array.isArray(data.music_output_bands)?data.music_output_bands:[0,0,0,0,0,0],raw:Number(data.music_raw_level)||0,weighted:Number(data.music_weighted_level)||0,receivedAt:performance.now()};
+ liveMusic={settings:structuredClone(data.settings),running:data.music_running===true,level:Number(data.music_level)||0,bands:Array.isArray(data.music_bands)?data.music_bands:Array(MUSIC_BAND_COUNT).fill(0),outputBands:Array.isArray(data.music_output_bands)?data.music_output_bands:Array(MUSIC_BAND_COUNT).fill(0),raw:Number(data.music_raw_level)||0,weighted:Number(data.music_weighted_level)||0,receivedAt:performance.now()};
 }
 function musicPreviewState(preview=liveMusic.settings){
  const active=connected&&liveMusic.running&&liveMusic.settings.power&&liveMusic.settings.mode==='music'&&performance.now()-liveMusic.receivedAt<1200;
@@ -106,7 +109,7 @@ async function refreshState(initial=false){
 }
 async function poll(){
  if(!sending){try{await refreshState();}catch{connection(false);if(!isDirty())status('Local server unavailable.',true);}}
- const musicVisible=!$('eq-page').hidden||settings.mode==='music'||applied.mode==='music'||(!$('commands-page').hidden&&$('command-kind').value==='music');
+ const musicVisible=($('tuning-page')&&!$('tuning-page').hidden)||!$('eq-page').hidden||settings.mode==='music'||applied.mode==='music'||(!$('commands-page').hidden&&$('command-kind').value==='music');
  setTimeout(poll,document.hidden?1000:musicVisible?80:1200);
 }
 async function init(){

@@ -1,10 +1,11 @@
-"""Atomic local storage for named six-band EQ presets, independent of live settings."""
+"""Atomic local storage for named seven-band EQ presets, independent of live settings."""
 
 import json
 import logging
 from pathlib import Path
 import uuid
 from .equalizer import validate_weights
+from .bands import migrate_legacy_bands
 
 
 class EQPresets:
@@ -23,7 +24,7 @@ class EQPresets:
                     if name.casefold() in seen:
                         raise ValueError("Duplicate EQ preset.")
                     seen.add(name.casefold())
-                    self.presets.append({"id": identifier, "name": name, "weights": list(validate_weights(row["weights"]))})
+                    self.presets.append({"id": identifier, "name": name, "weights": list(validate_weights(migrate_legacy_bands(row["weights"])))})
             except (OSError, ValueError, TypeError, KeyError):
                 self.presets = []
                 logging.getLogger(__name__).warning("Could not load saved EQ presets.")

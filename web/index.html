@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Light bar</title><link rel="icon" href="/static/lightbar-hue.ico?v=2" sizes="any"><link rel="apple-touch-icon" href="/static/lightbar-hue.png"><link rel="stylesheet" href="/static/style.css"><script src="/static/preview.js" defer></script><script src="/static/app.js" defer></script><script src="/static/voice/voice.js" defer></script><script src="/static/voice/custom.js" defer></script><script src="/static/music/eq.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Light bar</title><script id="music-band-config" type="application/json">__MUSIC_BAND_CONFIG__</script><link rel="icon" href="/static/lightbar-hue.ico?v=2" sizes="any"><link rel="apple-touch-icon" href="/static/lightbar-hue.png"><link rel="stylesheet" href="/static/style.css"><script src="/static/preview.js" defer></script><script src="/static/app.js" defer></script><script src="/static/voice/voice.js" defer></script><script src="/static/voice/custom.js" defer></script><script src="/static/music/eq.js" defer></script><script src="/static/music/tuning.js" defer></script></head>
 <body>
 <main>
 <header><div class="brand"><img class="brand-icon hue-icon" src="/static/lightbar-hue.png" alt=""><span>light<span class="brand-light">bar</span></span></div><button id="connect" class="connection"><i id="dot"></i><span id="connection-label">Connect light</span><span aria-hidden="true">↗</span></button></header>
 <section class="intro"><div><h1>Light controls</h1></div><button id="power" role="switch" aria-checked="false" aria-label="Light power"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v9m-5-7a8 8 0 1 0 10 0"/></svg><span id="power-label">Turn on</span></button></section>
-<nav class="page-tabs" role="tablist" aria-label="Application"><button id="light-tab" role="tab" aria-selected="true" aria-controls="light-page" data-page="light-page">Light</button><button id="commands-tab" role="tab" aria-selected="false" aria-controls="commands-page" data-page="commands-page">Voice commands</button><button id="eq-tab" role="tab" aria-selected="false" aria-controls="eq-page" data-page="eq-page">Music EQ</button></nav>
+<nav class="page-tabs" role="tablist" aria-label="Application"><button id="light-tab" role="tab" aria-selected="true" aria-controls="light-page" data-page="light-page">Light</button><button id="commands-tab" role="tab" aria-selected="false" aria-controls="commands-page" data-page="commands-page">Voice commands</button><button id="eq-tab" role="tab" aria-selected="false" aria-controls="eq-page" data-page="eq-page">Music EQ</button><button id="tuning-tab" role="tab" aria-selected="false" aria-controls="tuning-page" data-page="tuning-page">Debug</button></nav>
 <section id="light-page" class="workspace" aria-label="Light controls">
 <div class="preview-panel"><div class="preview-top"><div class="preview-switch" role="group" aria-label="Preview source"><button id="view-draft" aria-pressed="true">Preview</button><button id="view-applied" aria-pressed="false">Applied</button></div><span id="preview-mode" class="preview-mode">Solid color</span></div><div class="stage" aria-label="Color preview"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div id="light-glow"></div><div class="light-device"><div class="endcap"></div><div id="light-strip"><canvas id="bar-preview" width="1120" height="48" aria-label="Simulated light output"></canvas></div><div class="endcap"></div></div><div class="device-shadow"></div></div><div class="preview-bottom"><div class="preview-swatch" id="preview-swatch"></div><div><span id="color-name">Warm amber</span><span class="muted" id="color-hex">#FFA857</span></div><span id="preview-caption" class="preview-caption" title="Simulation based on settings; physical LED state is not reported by the light.">SETTINGS PREVIEW</span></div></div>
 <div class="control-panel">
@@ -75,6 +75,25 @@
 <dialog id="eq-name-row" class="eq-preset-dialog" aria-labelledby="eq-dialog-title"><form id="eq-preset-form"><h2 id="eq-dialog-title">New EQ</h2><label for="eq-name">Name</label><input id="eq-name" aria-label="EQ name" type="text" maxlength="40" placeholder="e.g. Evening" autocomplete="off" required><p id="eq-preset-error" role="alert"></p><div class="eq-dialog-actions"><button id="eq-preset-cancel" type="button">Cancel</button><button id="eq-save-new" type="submit">Save EQ</button></div></form></dialog>
 <div id="eq-bands" class="eq-band-controls"></div>
 <div class="eq-footer"><p id="eq-status" role="status" aria-live="polite"></p><div class="eq-apply-row"><button id="eq-revert" disabled>Revert</button><button id="eq-apply" disabled>Change settings</button></div></div></div>
+</section>
+<section id="tuning-page" class="tuning-page" aria-labelledby="tuning-tab" hidden>
+<form id="tuning-form" class="tuning-form">
+  <div class="tuning-bands-panel">
+    <div class="eq-heading"><h2>Band response</h2><button id="tuning-defaults" type="button" class="tuning-secondary">Defaults</button></div>
+    <table class="tuning-band-table"><thead><tr><th scope="col">Band</th><th scope="col" title="Ignore changes smaller than this many light-level units">Dead zone</th><th scope="col">Smooth (ms)</th></tr></thead><tbody id="tuning-band-rows"></tbody></table>
+  </div>
+  <div class="tuning-output-panel">
+    <div class="eq-heading"><h2>Music tuning</h2></div>
+    <div class="tuning-controls">
+      <div class="range-group"><label for="tuning-rise" title="Maximum increase per Bluetooth command">Rise cap <output id="tuning-rise-value" for="tuning-rise">+6</output></label><input id="tuning-rise" type="range" min="1" max="100" step="1" value="6"></div>
+      <div class="range-group"><label for="tuning-fall" title="Maximum decrease per Bluetooth command">Fall cap <output id="tuning-fall-value" for="tuning-fall">-4</output></label><input id="tuning-fall" type="range" min="1" max="100" step="1" value="4"></div>
+      <div class="range-group"><label for="tuning-fft" title="Samples per FFT. Smaller windows respond faster; larger windows resolve frequencies more finely.">FFT samples <output id="tuning-fft-value" for="tuning-fft">4096</output></label><input id="tuning-fft" type="range" min="9" max="14" step="1" value="12"></div>
+      <div class="tuning-rounding"><label for="tuning-rounding" title="Hold tiny differences near integer rounding boundaries">Rounding dead zone</label><input id="tuning-rounding" class="tuning-number" type="number" min="0" max="5" step="0.05" value="0.75" required></div>
+    </div>
+    <div class="tuning-live"><span>Light level</span><output id="tuning-level">0%</output></div>
+    <div class="tuning-footer"><p id="tuning-status" role="status" aria-live="polite"></p><div class="tuning-actions"><button id="tuning-revert" type="button" disabled>Revert</button><button id="tuning-apply" type="submit" disabled>Change settings</button></div></div>
+  </div>
+</form>
 </section>
 <details class="voice-panel" aria-label="Voice command demo"><summary>Voice command</summary><section>
 <div class="voice-heading"><span class="voice-label">Voice commands</span><button id="voice-toggle" aria-label="Resume listening" aria-pressed="false">Resume</button></div>

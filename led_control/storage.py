@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 from .models import LightSettings
+from .audio.bands import migrate_legacy_bands
 
 
 class SettingsStore:
@@ -20,6 +21,7 @@ class SettingsStore:
                 raise ValueError("Unsupported saved-settings version.")
             profile = dict(data["settings"])
             profile.pop("eq_enabled", None)  # Retired switch; retain all stored band weights.
+            if "eq_weights" in profile:profile["eq_weights"] = migrate_legacy_bands(profile["eq_weights"])
             settings = LightSettings(**profile)
             return settings
         except FileNotFoundError:

@@ -5,16 +5,18 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from led_control.controller import LightController
 from led_control.storage import SettingsStore
 
+from .assets import render_index
 from .schemas import PowerRequest, SettingsPatch
 from .voice import register_voice
 from .eq_presets import register_eq_presets
+from .music_tuning import register_music_tuning
 from led_control.voice.background import BackgroundVoice
 
 
@@ -53,6 +55,7 @@ def create_app(controller=None, voice=None, *, background_voice=True):
         else None,
     )
     register_voice(app, controller, voice)
+    register_music_tuning(app, controller)
     register_eq_presets(app, Path(__file__).resolve().parents[2] / "data/eq-presets.json" if production else None)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
@@ -65,7 +68,10 @@ def create_app(controller=None, voice=None, *, background_voice=True):
                 return JSONResponse(
                     {"detail": "Use the local light interface."}, status_code=403
                 )
-        return await call_next(request)
+        response = await call_next(request)
+        if request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        return response
 
     @app.get("/api/health")
     async def health():
@@ -129,7 +135,7 @@ def create_app(controller=None, voice=None, *, background_voice=True):
 
     @app.get("/")
     async def home():
-        return FileResponse(assets / "index.html")
+        return HTMLResponse(render_index(assets), headers={"Cache-Control": "no-store"})
 
     app.mount("/static", StaticFiles(directory=assets), name="static")
     return app

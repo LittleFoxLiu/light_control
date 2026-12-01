@@ -15,7 +15,7 @@ def main():
     with urllib.request.urlopen(URL+'/api/state') as response:
         state=json.load(response)
     state['settings'].update(power=True,mode='music',eq_weights=list(DEFAULT_WEIGHTS))
-    state.update(connected=True,music_running=True,music_level=65,music_output_bands=[12,60,15,12,6,4],music_bands=[.02,.08,.03,.05,.01,.005],music_raw_level=.1,music_weighted_level=weighted_level([.02,.08,.03,.05,.01,.005]),feedback='Ready')
+    state.update(connected=True,music_running=True,music_level=65,music_output_bands=[12,60,15,12,6,6,4],music_bands=[.02,.08,.03,.05,.01,.01,.005],music_raw_level=.1,music_weighted_level=weighted_level([.02,.08,.03,.05,.01,.01,.005]),feedback='Ready')
     patches,errors=[],[]
     def api(route):
         path=route.request.url.split('/api/')[-1]
@@ -50,7 +50,7 @@ def main():
         page.locator('#brightness').fill('37')
         page.get_by_role('tab',name='Music EQ',exact=True).click()
         page.wait_for_function("document.querySelector('#eq-live').textContent==='Live'")
-        assert page.locator('#eq-bands input[type=range]').count()==6
+        assert page.locator('#eq-bands input[type=range]').count()==7
         assert page.locator('#eq-weight-1').input_value()=='1.6'
         page.wait_for_function("document.querySelectorAll('.eq-graph-point')[1].dataset.value==='60.0%'")
         output_curve=page.locator('#eq-output-curve').get_attribute('d')
@@ -70,7 +70,7 @@ def main():
         assert page.locator('#eq-weight-1').input_value()=='0'
         page.get_by_role('combobox',name='Saved EQ',exact=True).click()
         page.get_by_role('option',name='Flat',exact=True).click()
-        assert all(page.locator(f'#eq-weight-{i}').input_value()=='1' for i in range(6))
+        assert all(page.locator(f'#eq-weight-{i}').input_value()=='1' for i in range(7))
         assert len(patches)==1
         page.get_by_role('combobox',name='Saved EQ',exact=True).click()
         page.get_by_role('option',name='Beat',exact=True).click()
@@ -82,12 +82,12 @@ def main():
         page.wait_for_function("document.querySelector('#eq-live').textContent==='Live'")
         assert page.locator('#eq-output-value').inner_text()=='65%'
         assert page.locator('#eq-output-area').get_attribute('d')
-        assert page.locator('#eq-x-axis strong').all_text_contents()==['Sub bass','Bass','Low mids','Mids','Presence','Highs']
+        assert page.locator('#eq-x-axis strong').all_text_contents()==['Sub','Bass','Low mid','Mid','Upper mid','Presence','Brilliance']
         assert page.locator('.eq-y-axis').inner_text().split()==['100','75','50','25','0']
-        assert page.locator('.eq-graph-point').count()==6
+        assert page.locator('.eq-graph-point').count()==7
         assert page.locator('#eq-graph-empty').is_hidden()
         assert page.locator('#eq-preview-legend').is_hidden()
-        state['music_output_bands']=[10,32,8,5,3,1]
+        state['music_output_bands']=[10,32,8,5,3,3,1]
         page.wait_for_function("document.querySelectorAll('.eq-graph-point')[1].dataset.value==='32.0%'")
         assert 'L 150 163.20' in page.locator('#eq-output-curve').get_attribute('d')
         state['connected']=False
@@ -97,13 +97,13 @@ def main():
         assert page.locator('#eq-graph-empty').is_visible()
         assert all(value=='0.0%' for value in page.locator('.eq-graph-point').evaluate_all('(points)=>points.map(point=>point.dataset.value)'))
         state['connected']=True
-        state['music_output_bands']=[12,60,15,12,6,4]
+        state['music_output_bands']=[12,60,15,12,6,6,4]
         page.wait_for_function("document.querySelector('#eq-live').textContent==='Live'")
         for width,height in [(1366,768),(1280,720),(1440,900),(1024,768),(1280,600),(1024,576),(1280,480),(900,650)]:
             page.set_viewport_size({'width':width,'height':height})
             assert page.evaluate('document.documentElement.scrollHeight')<=height
             assert page.evaluate('document.documentElement.scrollWidth')<=width
-            last_slider=page.locator('#eq-weight-5')
+            last_slider=page.locator('#eq-weight-6')
             slider_size=last_slider.bounding_box()
             last_slider.click(position={'x':slider_size['width']*.75,'y':slider_size['height']/2})
             assert float(last_slider.input_value())>2,(width,height,'last slider click blocked')
@@ -113,7 +113,7 @@ def main():
             assert page.locator('.eq-plot').bounding_box()['height']>=60
             footer=page.locator('.eq-footer').bounding_box()
             bands_box=page.locator('#eq-bands').bounding_box()
-            for i in range(6):
+            for i in range(7):
                 slider=page.locator(f'#eq-weight-{i}')
                 slider_box=slider.bounding_box()
                 assert slider_box['y']+slider_box['height']<=footer['y']-2,(width,height,i,slider_box,footer)

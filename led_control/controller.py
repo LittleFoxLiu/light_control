@@ -1,6 +1,8 @@
 """Reusable light controller shared by every frontend; no HTTP or console input."""
 
 import asyncio
+from .audio.bands import BAND_COUNT
+
 from dataclasses import asdict, replace
 from functools import partial
 from .bluetooth import connect
@@ -15,6 +17,7 @@ from .protocol import (
 )
 from .music import MusicOutput
 from .audio.capture import outputs
+from .audio.tuning import MusicTuningStore
 from .palette import gradient_colors, upload_palette
 
 
@@ -39,8 +42,11 @@ class LightController:
         self.connector = connector or partial(
             connect, characteristic=characteristic, response=response
         )
+        self.music_tuning = getattr(music, "tuning_store", None) or MusicTuningStore(
+            store.path.with_name("music-tuning.json") if store else None
+        )
         self.music = music or MusicOutput(
-            rhythm_command, encrypt_command(bytes([5]) + b"STOPR")
+            rhythm_command, encrypt_command(bytes([5]) + b"STOPR"), tuning_store=self.music_tuning
         )
         self.lock = asyncio.Lock()
         self.feedback = "Ready"
@@ -50,9 +56,12 @@ class LightController:
             "settings": asdict(self.settings),
             "connected": bool(self.client and self.client.is_connected),
             "music_running": self.music.running,
+            "music_fft_size": getattr(getattr(self.music, "source", None), "current_fft_size", None),
             "music_level": self.music.last_amplitude,
-            "music_bands": list(getattr(self.music, "last_bands", (0.0,) * 6)),
-            "music_output_bands": list(getattr(self.music, "last_output_bands", (0.0,) * 6)),
+            "music_max_rise_step": getattr(self.music, "max_rise_step", 0),
+            "music_max_fall_step": getattr(self.music, "max_fall_step", 0),
+            "music_bands": list(getattr(self.music, "last_bands", (0.0,) * BAND_COUNT)),
+            "music_output_bands": list(getattr(self.music, "last_output_bands", (0.0,) * BAND_COUNT)),
             "music_raw_level": getattr(self.music, "last_raw", 0.0),
             "music_weighted_level": getattr(self.music, "last_weighted", 0.0),
             "feedback": self.feedback,

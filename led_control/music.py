@@ -1,25 +1,30 @@
 """Coordinate audio capture and paced BLE music-effect writes."""
 
 import asyncio
+from .audio.bands import BAND_COUNT
+
 from .audio.capture import LoopbackCapture
 from .audio.smoothing import MusicSmoother
 from .audio.equalizer import DEFAULT_WEIGHTS, weighted_level
+from .audio.tuning import MusicTuningStore
 from .config import CHAR, RHYTHM_CHAR
 
 INTERVAL = 0.02  # 50 Hz target; actual speed depends on BLE and firmware.
 
 
 class MusicOutput:
-    def __init__(self, encode, stop_packet, source_factory=LoopbackCapture):
+    def __init__(self, encode, stop_packet, source_factory=LoopbackCapture, *, tuning_store=None):
         self.encode, self.stop_packet = encode, stop_packet
         self.source_factory = source_factory
+        self.tuning_store = tuning_store or MusicTuningStore()
         self.source = self.task = self.client = None
         self.device_id = None
         self.mode, self.gain = 0, 5.0
         self.last_amplitude = 1
+        self.max_rise_step = self.max_fall_step = 0
         self.eq_weights = DEFAULT_WEIGHTS
-        self.last_bands = (0.0,) * 6
-        self.last_output_bands = (0.0,) * 6
+        self.last_bands = (0.0,) * BAND_COUNT
+        self.last_output_bands = (0.0,) * BAND_COUNT
         self.last_raw = self.last_weighted = 0.0
 
     @property
@@ -36,6 +41,8 @@ class MusicOutput:
         ):
             raise RuntimeError("Light does not expose the rhythm channel.")
         self.source = self.source_factory(self.device_id)
+        if hasattr(self.source, "set_fft_size"):
+            self.source.set_fft_size(self.tuning_store.settings.fft_size)
         try:
             await self.source.start()
         except BaseException:
@@ -44,8 +51,9 @@ class MusicOutput:
             raise
         self.client, self.mode = client, mode
         self.last_amplitude = 1
-        self.last_bands = (0.0,) * 6
-        self.last_output_bands = (0.0,) * 6
+        self.max_rise_step = self.max_fall_step = 0
+        self.last_bands = (0.0,) * BAND_COUNT
+        self.last_output_bands = (0.0,) * BAND_COUNT
         self.last_raw = self.last_weighted = 0.0
         try:
             await asyncio.wait_for(self.client.write_gatt_char(
@@ -68,18 +76,21 @@ class MusicOutput:
             await asyncio.sleep(INTERVAL)
             while self.client.is_connected:
                 started = asyncio.get_running_loop().time()
+                if hasattr(self.source, "set_fft_size"):
+                    self.source.set_fft_size(self.tuning_store.settings.fft_size)
                 if hasattr(self.source, "spectrum"):
                     self.last_raw, self.last_bands = self.source.spectrum()
                     self.last_weighted = weighted_level(self.last_bands, self.eq_weights)
                     bands, weights = self.last_bands, self.eq_weights
                 else:  # Compatibility with injected magnitude-only audio sources.
                     self.last_raw = self.last_weighted = self.source.level()
-                    self.last_bands = (0.0,) * 6
-                    bands, weights = (0, self.last_raw, 0, 0, 0, 0), (1,) * 6
+                    self.last_bands = (0.0,) * BAND_COUNT
+                    bands, weights = (0, self.last_raw, *([0] * (BAND_COUNT-2))), (1,) * BAND_COUNT
                 # Smooth the weighted bands independently, before combining and
-                # the final 450/300 units-per-second cap and integer quantization.
+                # enforcing the hard +6/-4 step cap on the final integer command.
                 level = smoother.update(
-                    bands, started - last_update, weights=weights, gain=self.gain
+                    bands, started - last_update, weights=weights, gain=self.gain,
+                    tuning=self.tuning_store.settings
                 )
                 last_update = started
                 await asyncio.wait_for(
@@ -91,6 +102,8 @@ class MusicOutput:
                     3,
                 )
                 # Publish only after this frame was successfully written to BLE.
+                self.max_rise_step = max(self.max_rise_step, level - self.last_amplitude)
+                self.max_fall_step = max(self.max_fall_step, self.last_amplitude - level)
                 self.last_amplitude = level
                 self.last_output_bands = tuple(smoother.bands)
                 await asyncio.sleep(

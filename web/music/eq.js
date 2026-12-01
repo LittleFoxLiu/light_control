@@ -1,8 +1,8 @@
 /* Frequency weights affect the light signal only; speaker playback is unchanged. */
 'use strict';
 (()=>{
- const names=['Sub bass','Bass','Low mids','Mids','Presence','Highs'],ranges=['20-80 Hz','80-250 Hz','250-500 Hz','500 Hz-2 kHz','2-6 kHz','6-24 kHz'];
- const beat=[1.8,1.6,.8,.35,.45,.7],flat=[1,1,1,1,1,1],el=id=>document.getElementById(id),key=value=>JSON.stringify(value);
+ const names=MUSIC_BANDS.names,ranges=MUSIC_BANDS.ranges;
+ const beat=[...MUSIC_BANDS.defaultWeights],flat=Array(MUSIC_BAND_COUNT).fill(1),el=id=>document.getElementById(id),key=value=>JSON.stringify(value);
  let draft=[...beat],observed='',busy=false;
  const base=()=>applied.eq_weights||beat,baseConfig=()=>({weights:base()}),draftConfig=()=>({weights:draft}),dirty=()=>key(draftConfig())!==key(baseConfig());
  let presets=[],presetAttempted=false,presetBusy=false;
@@ -75,10 +75,10 @@
   label.append(title,range,output);
   const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='3';slider.step='.05';slider.id=`eq-weight-${i}`;slider.setAttribute('aria-label',`${name} weight`);
   slider.oninput=()=>{selectPreset('');draft[i]=Number(slider.value);feedback(dirty()?'Preview only.':'');render();};row.append(label,slider);el('eq-bands').append(row);controls.push({slider,output});
-  const point=document.createElement('button');point.type='button';point.className='eq-graph-point';point.style.left=`${(i+.5)/6*100}%`;point.dataset.value='0%';
+  const point=document.createElement('button');point.type='button';point.className='eq-graph-point';point.style.left=`${(i+.5)/MUSIC_BAND_COUNT*100}%`;point.dataset.value='0%';
   el('eq-graph-points').append(point);points.push(point);
   const tick=document.createElement('span'),bandName=document.createElement('strong'),frequency=document.createElement('small');
-  bandName.textContent=name;frequency.textContent=['20-80','80-250','250-500','500-2k','2-6k','6-24k'][i];
+  bandName.textContent=MUSIC_BANDS.graphNames[i];frequency.textContent=MUSIC_BANDS.shortRanges[i];
   tick.append(bandName,frequency);el('eq-x-axis').append(tick);
  });
  function render(){
@@ -100,11 +100,13 @@
    observed=key(baseConfig());draft=[...base()];feedback('Saved.');
   }catch(e){feedback(e.message,true);}finally{busy=false;sending=false;window.render();render();}
  };
- // Categorical frequency bands; connect the six measured values without
+ const plotWidth=MUSIC_BAND_COUNT*100;
+ el('eq-curves').setAttribute('viewBox',`0 0 ${plotWidth} 240`);
+ // Categorical frequency bands; connect the measured values without
  // inventing additional FFT detail or smoothing away current output changes.
  function curve(values){
   const y=value=>(240-Math.max(0,Math.min(100,value))*2.4).toFixed(2);
-  return `M 0 ${y(values[0])} `+values.map((value,i)=>`L ${50+i*100} ${y(value)}`).join(' ')+` L 600 ${y(values.at(-1))}`;
+  return `M 0 ${y(values[0])} `+values.map((value,i)=>`L ${50+i*100} ${y(value)}`).join(' ')+` L ${plotWidth} ${y(values.at(-1))}`;
  }
  function previewBands(){
   const weighted=flat.map((_,i)=>Math.max(0,Number(liveMusic.bands?.[i])||0)*draft[i]);
@@ -124,7 +126,7 @@
   const values=flat.map((_,i)=>live.active?Math.max(0,Math.min(100,Number(liveMusic.outputBands?.[i])||0)):0);
   const path=curve(values),preview=live.active&&dirty();
   el('eq-output-curve').setAttribute('d',path);
-  el('eq-output-area').setAttribute('d',path+' L 600 240 L 0 240 Z');
+  el('eq-output-area').setAttribute('d',path+` L ${plotWidth} 240 L 0 240 Z`);
   el('eq-preview-curve').setAttribute('d',curve(preview?previewBands():values));
   el('eq-preview-curve').toggleAttribute('hidden',!preview);el('eq-preview-legend').hidden=!preview;
   el('eq-preview-legend').title='Estimated band magnitudes with pending EQ weights, before smoothing.';

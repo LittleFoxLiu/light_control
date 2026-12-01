@@ -31,7 +31,7 @@ def main():
         page.goto(URL);page.get_by_role('tab',name='Music EQ',exact=True).click()
         page.wait_for_timeout(250)
         page.get_by_role('button',name='Beat emphasis',exact=True).click()
-        assert [float(page.locator(f'#eq-weight-{i}').input_value()) for i in range(6)]==[1.8,1.6,.8,.35,.45,.7]
+        assert [float(page.locator(f'#eq-weight-{i}').input_value()) for i in range(7)]==[1.8,1.6,.8,.35,.45,.45,.7]
         assert page.locator('#eq-saved').get_attribute('value')=='beat'
         assert page.get_by_role('button',name='Remove selected EQ',exact=True).is_disabled()
         assert writes==[]
@@ -40,7 +40,7 @@ def main():
         assert picker.get_attribute('aria-expanded')=='true'
         page.keyboard.press('End');page.keyboard.press('Enter')
         assert picker.get_attribute('value')=='flat'
-        assert all(page.locator(f'#eq-weight-{i}').input_value()=='1' for i in range(6))
+        assert all(page.locator(f'#eq-weight-{i}').input_value()=='1' for i in range(7))
         picker.press('ArrowDown');page.keyboard.press('Home');page.keyboard.press('ArrowDown');page.keyboard.press('Enter')
         assert picker.get_attribute('value')=='beat'
         picker.press('ArrowDown');page.keyboard.press('Escape')
@@ -48,7 +48,7 @@ def main():
         picker.press('ArrowDown');page.keyboard.press('Tab')
         assert picker.get_attribute('aria-expanded')=='false'
         assert page.locator('#eq-weight-0').evaluate('(el)=>el===document.activeElement')
-        picker.click();page.locator('.eq-heading h2').last.click()
+        picker.click();page.locator('.eq-editor .eq-heading h2').click()
         assert picker.get_attribute('aria-expanded')=='false'
         assert page.locator('#eq-page select').count()==0
         assert page.locator('#eq-new').evaluate('(el)=>getComputedStyle(el).appearance')=='none'
